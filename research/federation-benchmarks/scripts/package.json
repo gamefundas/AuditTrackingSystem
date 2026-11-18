@@ -1,0 +1,10 @@
+{
+  "name": "federation-benchmarks",
+  "private": true,
+  "type": "module",
+  "description": "Research scripts: DuckDB and Trino federating the simulator's Postgres databases vs one database. Not part of the build.",
+  "dependencies": {
+    "@duckdb/node-api": "1.5.5-r.5",
+    "postgres": "3.4.9"
+  }
+}

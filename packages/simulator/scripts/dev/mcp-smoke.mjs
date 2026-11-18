@@ -1,0 +1,11 @@
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+const c = new Client({ name: "check", version: "1" });
+await c.connect(new StreamableHTTPClientTransport(new URL("http://127.0.0.1:8080/mcp"), { requestInit: { headers: { authorization: "Bearer sim-reader-key-0123456789" } } }));
+const call = async (name, args={}) => { const t0=Date.now(); const r = await c.callTool({ name, arguments: args }); const txt = r.content[0].text; console.log(`\n# ${name} ${JSON.stringify(args)} (${Date.now()-t0}ms, ${txt.length} chars)\n` + txt.slice(0, 900)); return JSON.parse(txt); };
+await call("list_entity_types");
+await call("list_actions");
+await call("count_events", { actorId: "svc-notification" });
+await call("search_actors", { query: "priya" });
+await call("search_events", { entityType: "course", limit: 3 });
+await c.close();

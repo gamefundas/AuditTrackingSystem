@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Audit Service Blueprint</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one column of three captioned figures, then a patterns grid and a limitations table, like an engineering design sheet. */
+:root {
+  --bg: #f3f5f8; --surface: #ffffff; --ink: #172130; --muted: #5a6575; --line: #cfd7e2;
+  --accent: #1f5fbf; --accent-soft: #e3ecfa;
+  --ok: #2c7a4b; --warn: #a96a12; --warn-soft: #f8ecd6; --bad: #b2362e;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e131a; --surface: #151c26; --ink: #e3e8ef; --muted: #98a3b3; --line: #2b3544;
+  --accent: #74a6f2; --accent-soft: #1b2a42; --ok: #62c18a; --warn: #e2a94d; --warn-soft: #3a2d17; --bad: #ec7a6f;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0e131a; --surface: #151c26; --ink: #e3e8ef; --muted: #98a3b3; --line: #2b3544;
+  --accent: #74a6f2; --accent-soft: #1b2a42; --ok: #62c18a; --warn: #e2a94d; --warn-soft: #3a2d17; --bad: #ec7a6f;
+  color-scheme: dark }
+
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--body); }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px; }
+header { display: grid; gap: 8px; }
+.eyebrow { font: 600 12px/1 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+h1 { font: 600 clamp(28px, 4vw, 40px)/1.1 var(--display); margin: 0; text-wrap: balance; }
+h2 { font: 600 22px/1.2 var(--display); margin: 0; text-wrap: balance; }
+.lede { margin: 0; max-width: 72ch; color: var(--muted); }
+section { display: grid; gap: 12px; min-width: 0; }
+section > p { margin: 0; max-width: 75ch; }
+code, .mono { font-family: var(--mono); font-size: .92em; }
+
+figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; display: grid; min-width: 0; }
+.scroll { overflow-x: auto; padding: 12px 12px 4px; }
+.scroll svg { display: block; width: 100%; min-width: 760px; height: auto; color: var(--ink); font-family: var(--body); }
+figcaption { padding: 4px 16px 14px; color: var(--muted); font-size: 13.5px; max-width: 95ch; }
+
+/* SVG roles */
+.grp { fill: none; stroke: var(--line); stroke-width: 1.5; }
+.box { fill: var(--surface); stroke: var(--ink); stroke-opacity: .55; stroke-width: 1.2; }
+.box-acc { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.4; }
+.box-dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+.t { fill: var(--ink); font-size: 12px; }
+.tb { fill: var(--ink); font-size: 13px; font-weight: 600; }
+.tm { fill: var(--muted); font-size: 11px; }
+.ts { fill: var(--muted); font-size: 10.5px; font-weight: 600; letter-spacing: .1em; }
+.tc { fill: var(--ink); font-family: var(--mono); font-size: 11.5px; }
+.ta { fill: var(--accent); font-size: 11px; font-weight: 500; }
+.tw { fill: var(--warn); font-size: 11px; font-weight: 500; }
+.tok { fill: var(--ok); font-size: 11.5px; font-weight: 600; }
+.tbad { fill: var(--bad); font-size: 11.5px; font-weight: 600; }
+.ln { stroke: var(--ink); stroke-opacity: .7; stroke-width: 1.4; fill: none; }
+.ln-acc { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+.ln-warn { stroke: var(--warn); stroke-width: 1.6; fill: none; stroke-dasharray: 6 4; }
+.axis { stroke: var(--line); stroke-width: 2; }
+.f-ink { fill: var(--ink); fill-opacity: .7; } .f-acc { fill: var(--accent); } .f-warn { fill: var(--warn); }
+.f-ok { fill: var(--ok); } .f-bad { fill: var(--bad); }
+.band-acc { fill: var(--accent); fill-opacity: .18; }
+.band-warn { fill: var(--warn); fill-opacity: .22; }
+.o-ok { fill: var(--surface); stroke: var(--ok); stroke-width: 1.5; }
+.o-bad { fill: var(--surface); stroke: var(--bad); stroke-width: 1.5; }
+.o-warn { fill: var(--surface); stroke: var(--warn); stroke-width: 1.5; }
+
+/* summary table + limitations */
+.tbl { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+table { border-collapse: collapse; width: 100%; min-width: 680px; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+th { font: 600 12px/1.3 var(--body); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); background: var(--bg); }
+tr:last-child td { border-bottom: 0; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+.pill { display: inline-block; font: 600 11.5px/1.6 var(--body); padding: 0 8px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+.yes { color: var(--ok); } .no { color: var(--bad); } .lag { color: var(--warn); }
+
+.patterns { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.patterns div { padding: 12px 14px; display: grid; gap: 4px; align-content: start; min-width: 0; outline: 1px solid var(--line); }
+.patterns b { font: 600 14px/1.3 var(--body); }
+.patterns span { color: var(--muted); font-size: 13.5px; }
+
+.sev { width: 6px; padding: 0; }
+.sev i { display: block; width: 6px; min-height: 100%; height: 3.2em; border-radius: 3px; }
+.s-hi i { background: var(--bad); } .s-md i { background: var(--warn); } .s-lo i { background: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--muted); }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.legend .l-hi::before { background: var(--bad); } .legend .l-md::before { background: var(--warn); } .legend .l-lo::before { background: var(--muted); }
+footer { color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">AuditService · design on one page</div>
+  <h1>How an entity change becomes an audit trail</h1>
+  <p class="lede">A Node.js service on Kubernetes stores every version of any entity in its own Postgres, separate from the services that send the data. Services send changes in one of two ways, and that choice decides whether the audit entry is atomic with the business change and how soon people can see it.</p>
+</header>
+
+<section>
+  <h2>The moving parts</h2>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1060 430" role="img" aria-label="Client services send audit data to the audit service either by a synchronous submit call or through an outbox relay; the audit service writes the latest state and an append-only event in one transaction to its own Postgres, runs leased maintenance, and serves read-only REST and MCP queries.">
+      <defs>
+        <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-ink"/></marker>
+        <marker id="a1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-acc"/></marker>
+      </defs>
+      <!-- client -->
+      <rect class="grp" x="10" y="30" width="240" height="300" rx="6"/>
+      <text class="ts" x="22" y="52">CLIENT MICROSERVICE</text>
+      <rect class="box" x="30" y="66" width="200" height="46" rx="4"/>
+      <text class="tb" x="130" y="86" text-anchor="middle">Service code</text>
+      <text class="tm" x="130" y="102" text-anchor="middle">writes its own database</text>
+      <rect class="box" x="30" y="150" width="200" height="104" rx="4"/>
+      <text class="tm" x="218" y="166" text-anchor="end">Client DB</text>
+      <rect class="box" x="42" y="176" width="84" height="40" rx="3"/>
+      <text class="t" x="84" y="193" text-anchor="middle">business</text>
+      <text class="t" x="84" y="207" text-anchor="middle">tables</text>
+      <rect class="box-acc" x="134" y="176" width="84" height="40" rx="3"/>
+      <text class="tc" x="176" y="200" text-anchor="middle">audit_outbox</text>
+      <text class="tm" x="118" y="238" text-anchor="middle">one transaction</text>
+      <rect class="box" x="30" y="272" width="200" height="44" rx="4"/>
+      <text class="tb" x="130" y="290" text-anchor="middle">OutboxRelay</text>
+      <text class="tm" x="130" y="306" text-anchor="middle">runs inside the client service</text>
+      <path class="ln" d="M84,112 L84,174" marker-end="url(#a1)"/>
+      <text class="tm" x="92" y="140">CALL procedure</text>
+      <path class="ln-acc" d="M176,218 L176,270" marker-end="url(#a1b)"/>
+      <text class="ta" x="184" y="250">polls</text>
+
+      <!-- audit service -->
+      <rect class="grp" x="360" y="30" width="300" height="300" rx="6"/>
+      <text class="ts" x="372" y="52">AUDIT-SERVICE · NODE PODS ON K8S</text>
+      <rect class="box" x="380" y="66" width="260" height="96" rx="4"/>
+      <text class="tb" x="392" y="86">Write path</text>
+      <text class="t" x="392" y="106">canonicalize → hash → compare to head</text>
+      <text class="t" x="392" y="124">no change: skip, save or eventOnly</text>
+      <text class="t" x="392" y="142">change: delta (+ snapshot), hash chain</text>
+      <rect class="box" x="380" y="178" width="260" height="62" rx="4"/>
+      <text class="tb" x="392" y="198">Maintenance (one leader via row lease)</text>
+      <text class="t" x="392" y="218">create partitions · retention · archive</text>
+      <rect class="box" x="380" y="256" width="260" height="58" rx="4"/>
+      <text class="tb" x="392" y="276">Read path</text>
+      <text class="t" x="392" y="296">REST /v1 and MCP /mcp (read-only)</text>
+
+      <!-- audit db -->
+      <rect class="grp" x="780" y="30" width="270" height="220" rx="6"/>
+      <text class="ts" x="792" y="52">AUDIT POSTGRES · SEPARATE STORE</text>
+      <rect class="box" x="800" y="66" width="230" height="56" rx="4"/>
+      <text class="tc" x="812" y="88" font-weight="500">entity_head</text>
+      <text class="t" x="812" y="108">latest state · 1 row per entity · mutable</text>
+      <rect class="box" x="800" y="136" width="230" height="96" rx="4"/>
+      <text class="tc" x="812" y="158" font-weight="500">audit_event</text>
+      <text class="t" x="812" y="178">append-only, never updated</text>
+      <text class="t" x="812" y="196">per-entity SHA-256 hash chain</text>
+      <text class="t" x="812" y="214">partitioned: retention class → month</text>
+      <rect class="box-dash" x="780" y="286" width="270" height="46" rx="4"/>
+      <text class="t" x="792" y="306">Azure Blob · archive before DROP</text>
+      <text class="tm" x="792" y="322">written, not yet exercised</text>
+      <path class="ln" d="M915,232 L915,284" marker-end="url(#a1)"/>
+      <text class="tm" x="923" y="264">retention</text>
+
+      <!-- readers -->
+      <rect class="box" x="380" y="368" width="260" height="46" rx="4"/>
+      <text class="t" x="510" y="390" text-anchor="middle">Dashboards · REST clients</text>
+      <text class="t" x="510" y="406" text-anchor="middle">Claude and other MCP clients</text>
+      <path class="ln" d="M510,366 L510,316" marker-end="url(#a1)"/>
+      <text class="tm" x="518" y="346">queries</text>
+
+      <!-- arrows -->
+      <path class="ln" d="M230,89 L378,89" marker-end="url(#a1)"/>
+      <text class="t" x="304" y="80" text-anchor="middle">submit()</text>
+      <text class="tm" x="304" y="104" text-anchor="middle">sync HTTP + retry</text>
+      <path class="ln-acc" d="M230,294 L300,294 L300,142 L378,142" marker-end="url(#a1b)"/>
+      <text class="ta" x="308" y="200">async,</text>
+      <text class="ta" x="308" y="214">in id order</text>
+      <path class="ln" d="M640,94 L798,94" marker-end="url(#a1)"/>
+      <text class="t" x="719" y="86" text-anchor="middle">one transaction</text>
+      <text class="tm" x="719" y="110" text-anchor="middle">head + event</text>
+      <path class="ln" d="M640,206 L798,184" marker-end="url(#a1)"/>
+      <text class="tm" x="719" y="186" text-anchor="middle">partitions</text>
+      <path class="ln" d="M640,284 L798,222" marker-end="url(#a1)"/>
+      <text class="tm" x="719" y="274" text-anchor="middle">tenant-scoped reads</text>
+    </svg>
+    </div>
+    <figcaption>Two ways in, one store. Service code calls <code>submit()</code> after its own commit; a stored procedure instead writes an outbox row inside its own transaction, and a relay in the same client service forwards it. Either way the audit service writes the new head and the event in one transaction, so a reader never sees one without the other. The audit service never connects to client databases.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>When does a change show up in the trail?</h2>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1060 300" role="img" aria-label="Timeline comparison. Direct submit: the business commit happens first and the audit entry is visible when the call returns, with a window where only the business change exists; if the audit service stays down the call fails after about a minute. Outbox: the business change and the outbox row commit together, the relay delivers it shortly after, and if the audit service is down rows wait and are delivered in order later.">
+      <defs>
+        <marker id="a2w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-warn"/></marker>
+      </defs>
+      <text class="tm" x="1030" y="24" text-anchor="end">time →</text>
+      <!-- lane A -->
+      <text class="tb" x="20" y="88">Direct submit</text>
+      <text class="tm" x="20" y="106">service code calls submit()</text>
+      <line class="axis" x1="240" y1="90" x2="1030" y2="90"/>
+      <rect class="band-warn" x="280" y="83" width="140" height="14"/>
+      <circle cx="280" cy="90" r="6" class="f-ok"/>
+      <text class="tok" x="280" y="70" text-anchor="middle">business COMMIT</text>
+      <circle cx="420" cy="90" r="6" class="f-acc"/>
+      <text class="ta" x="420" y="70" text-anchor="middle" font-size="11.5">2xx: visible</text>
+      <text class="tw" x="285" y="114">window: change committed, audit entry not yet</text>
+      <path class="ln-warn" d="M420,146 L690,146" marker-end="url(#a2w)"/>
+      <text class="tw" x="428" y="138">audit service down: retries for about a minute</text>
+      <text class="tbad" x="700" y="150">submit() throws: caller must handle it</text>
+
+      <!-- lane B -->
+      <text class="tb" x="20" y="208">Stored-procedure outbox</text>
+      <text class="tm" x="20" y="226">procedure writes an outbox row</text>
+      <line class="axis" x1="240" y1="210" x2="1030" y2="210"/>
+      <rect class="band-acc" x="280" y="203" width="160" height="14"/>
+      <circle cx="280" cy="210" r="6" class="f-ok"/>
+      <text class="tok" x="280" y="190" text-anchor="middle">COMMIT (both rows)</text>
+      <circle cx="440" cy="210" r="6" class="f-acc"/>
+      <text class="ta" x="440" y="190" text-anchor="middle" font-size="11.5">2xx: visible</text>
+      <text class="ta" x="285" y="234">relay pick-up (idle poll 500 ms)</text>
+      <path class="ln-warn" d="M440,266 L950,266" marker-end="url(#a2w)"/>
+      <text class="tw" x="448" y="258">audit service down: rows wait in the outbox, order kept</text>
+      <circle cx="960" cy="266" r="6" class="f-acc"/>
+      <text class="ta" x="1030" y="290" text-anchor="end" font-size="11.5">delivered after recovery, nothing lost</text>
+    </svg>
+    </div>
+    <figcaption>The trade-off a team picks per change. A direct submit is visible the moment the call returns, but it is a second write after the business commit, so it can be lost if every retry fails. The outbox commits with the business change and is never lost; the price is a short delivery delay, which grows into a backlog while the audit service is unavailable. Not to scale; the 500 ms is the relay's default idle poll, not a measured end-to-end latency.</figcaption>
+  </figure>
+
+  <div class="tbl">
+  <table>
+    <thead><tr><th>Path</th><th>Atomic with the business change</th><th>When people can see it</th><th>If the audit service is down</th></tr></thead>
+    <tbody>
+      <tr><td>Direct <code>submit()</code></td><td><span class="pill no">No</span> separate HTTP call after the service's own commit</td><td>As soon as the call returns 2xx: the next read sees it</td><td>Up to 5 attempts (10 s timeout each, jittered backoff), then an error to the caller</td></tr>
+      <tr><td>Stored-procedure outbox</td><td><span class="pill yes">Yes</span> same transaction as the change</td><td><span class="pill lag">Delayed</span> once the relay delivers: idle poll 500 ms, batches of 50</td><td>Rows wait in the client DB and are delivered in order on recovery; the trail lags meanwhile</td></tr>
+      <tr><td>Reading the trail</td><td>Not applicable</td><td>Reads use the same database as writes, so there is no replica lag. The dashboard's live stream refreshes every second</td><td>Reads are unavailable</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>The outbox, step by step</h2>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1060 290" role="img" aria-label="Outbox flow: the procedure updates the entity and adds an outbox row in one transaction; the relay takes a lock, reads pending rows in id order and posts each with a stable idempotency key; on success the row is marked done, a permanent error parks the row, and a transient error stops the batch so the next round resumes from the same row.">
+      <defs>
+        <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-ink"/></marker>
+        <marker id="a3w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="f-warn"/></marker>
+      </defs>
+      <rect class="box" x="10" y="30" width="250" height="170" rx="5"/>
+      <text class="ts" x="24" y="52">1 · PROCEDURE TRANSACTION</text>
+      <text class="tc" x="24" y="80">UPDATE policy SET …</text>
+      <text class="tc" x="24" y="100">PERFORM audit_outbox_add(…)</text>
+      <text class="tc" x="24" y="120">COMMIT</text>
+      <text class="t" x="24" y="150">both rows commit, or neither</text>
+      <text class="tm" x="24" y="170">outbox row written after the UPDATE,</text>
+      <text class="tm" x="24" y="186">so the row lock keeps entity order</text>
+
+      <rect class="box" x="300" y="30" width="220" height="170" rx="5"/>
+      <text class="ts" x="314" y="52">2 · OUTBOXRELAY</text>
+      <text class="t" x="314" y="80">advisory lock: one relay per table</text>
+      <text class="t" x="314" y="100">read pending rows</text>
+      <text class="tc" x="314" y="120">ORDER BY id LIMIT 50</text>
+      <text class="t" x="314" y="150">send each row in turn</text>
+      <text class="tm" x="314" y="170">status update commits with</text>
+      <text class="tm" x="314" y="186">the batch: a crash loses nothing</text>
+
+      <rect class="box" x="560" y="30" width="210" height="170" rx="5"/>
+      <text class="ts" x="574" y="52">3 · AUDIT SERVICE</text>
+      <text class="t" x="574" y="80">POST with stable key</text>
+      <text class="tc" x="574" y="100">outbox:&lt;id&gt;</text>
+      <text class="t" x="574" y="130">replay of the latest write:</text>
+      <text class="t" x="574" y="148">stored once</text>
+      <text class="tm" x="574" y="176">then the usual write path</text>
+
+      <path class="ln" d="M260,115 L298,115" marker-end="url(#a3)"/>
+      <path class="ln" d="M520,115 L558,115" marker-end="url(#a3)"/>
+      <path class="ln" d="M770,115 L790,115 L790,62 L808,62" marker-end="url(#a3)"/>
+      <path class="ln" d="M790,115 L808,115" marker-end="url(#a3)"/>
+      <path class="ln" d="M790,115 L790,168 L808,168" marker-end="url(#a3)"/>
+
+      <rect class="o-ok" x="810" y="39" width="240" height="46" rx="4"/>
+      <text class="tok" x="822" y="58">2xx → mark done</text>
+      <text class="tm" x="822" y="75">continue with the next row</text>
+      <rect class="o-bad" x="810" y="92" width="240" height="46" rx="4"/>
+      <text class="tbad" x="822" y="111">400 / 413 / 422 → mark failed</text>
+      <text class="tm" x="822" y="128">row parked; the queue keeps moving</text>
+      <rect class="o-warn" x="810" y="145" width="240" height="46" rx="4"/>
+      <text class="tw" x="822" y="164" font-size="11.5" font-weight="600">5xx / 429 / 401 / 403 → stop</text>
+      <text class="tm" x="822" y="181">rest of the batch stays pending</text>
+
+      <path class="ln-warn" d="M930,193 L930,240 L410,240 L410,204" marker-end="url(#a3w)"/>
+      <text class="tw" x="670" y="262" text-anchor="middle">next round resumes at the first undelivered row, so order is preserved</text>
+    </svg>
+    </div>
+    <figcaption>Ordering and safety come from three choices: the outbox row is written after the entity UPDATE in the same transaction, a single relay per table drains rows in id order, and every row carries the same idempotency key on every attempt. A transient failure halts delivery rather than skipping ahead; only a rejected row (bad payload, size) moves aside; a rejected key pauses delivery.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>Patterns the service supports</h2>
+  <div class="patterns">
+    <div><b>Append-only log + one mutable head</b><span>Events are never updated; <code>entity_head</code> holds the latest state for O(1) change detection and per-entity locking.</span></div>
+    <div><b>No-change handling</b><span>Identical submissions are skipped by default, or saved, or recorded as event-only, per entity type or per request.</span></div>
+    <div><b>Deltas with snapshot keyframes</b><span>Changes store a JSON delta plus changed paths; full snapshots every N versions and at each partition boundary.</span></div>
+    <div><b>Optimistic concurrency</b><span>Send <code>expectedVersion</code> and a stale writer gets 409 instead of overwriting.</span></div>
+    <div><b>Idempotent, retried submits</b><span>One key across all attempts; full-jitter backoff; retries only 408, 425, 429 and 5xx.</span></div>
+    <div><b>Transactional outbox</b><span>Captures changes made inside stored procedures, atomically, with ordered delivery and parking of bad rows.</span></div>
+    <div><b>Tamper evidence</b><span>Per-entity SHA-256 hash chain, checked by <code>GET …/verify</code>.</span></div>
+    <div><b>Retention by partition</b><span>Monthly partitions per retention class; old ones are archived, then detached and dropped, never row-deleted.</span></div>
+    <div><b>Jobs without CronJobs</b><span>Maintenance runs in the pods; a database row lease picks one leader per job.</span></div>
+    <div><b>Natural-language access</b><span>12 read-only MCP tools over the same store functions, auth and tenant scoping as REST; read-only transaction and timeouts.</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>Limitations to know before relying on it</h2>
+  <div class="legend"><span class="l-hi">affects correctness or completeness</span><span class="l-md">affects operations or performance</span><span class="l-lo">not yet proven</span></div>
+  <div class="tbl">
+  <table>
+    <thead><tr><th class="sev"></th><th>Limitation</th><th>What it means in practice</th></tr></thead>
+    <tbody>
+      <tr><td class="sev s-hi"><i></i></td><td>Direct submit is a second write</td><td>If the business commit succeeds and every retry fails, that change has no audit entry. Use the outbox for changes that must be audited.</td></tr>
+      <tr><td class="sev s-hi"><i></i></td><td>Parked outbox rows leave a gap</td><td>A row rejected as invalid is set aside so later rows keep flowing; that entity's history misses the change until someone fixes and resends it. There is no built-in replay tool.</td></tr>
+      <tr><td class="sev s-hi"><i></i></td><td>Idempotency checks the latest write only</td><td>A retry that arrives after a newer write to the same entity would be stored again as a new version.</td></tr>
+      <tr><td class="sev s-hi"><i></i></td><td>Hash chain cannot catch a full rewrite</td><td>Edits and gaps are detected, but someone able to recompute every hash from a point onward would not be. Signed checkpoints in immutable storage are planned, not built.</td></tr>
+      <tr><td class="sev s-md"><i></i></td><td>One relay per outbox table</td><td>Strict ordering caps throughput, and one stuck row holds back every row behind it. Parallel lanes are a future option.</td></tr>
+      <tr><td class="sev s-md"><i></i></td><td>Auth is static API keys</td><td>Entra ID tokens are not implemented. MCP has no per-key rate limit, and its access log is not partitioned.</td></tr>
+      <tr><td class="sev s-md"><i></i></td><td>Searching by occurred time is unindexed</td><td><code>occurredFrom/occurredTo</code> scan; combine them with entity type, actor or action.</td></tr>
+      <tr><td class="sev s-md"><i></i></td><td>Retention is per retention class</td><td>No per-tenant retention or legal hold. After a partition is dropped, older versions return 410 <code>history_purged</code>. Payloads are capped at 1 MiB with no offload.</td></tr>
+      <tr><td class="sev s-lo"><i></i></td><td>Parts never run for real</td><td>The Azure Blob archiver and the natural-language Ask box have not been run against real Azure or the live Anthropic API. Performance figures (about 800 events/s ingest, MCP under 300 ms at 400K events) come from a 2-core sandbox, not a benchmark.</td></tr>
+      <tr><td class="sev s-lo"><i></i></td><td>Simulator shortcut</td><td>The simulator queues audit writes in memory for speed. That is not durable and is not a pattern to copy into a production service.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<footer>Source: <span class="mono">gamefundas/AuditTrackingSystem</span> at <span class="mono">main</span>: <span class="mono">docs/DESIGN.md</span>, <span class="mono">docs/FEATURES.md</span>, <span class="mono">docs/outbox.sql</span>, and the audit-client relay and retry code.</footer>
+</div>
+</body>
+</html>

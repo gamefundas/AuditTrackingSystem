@@ -1,0 +1,395 @@
+[
+  {
+    "id": "S1",
+    "name": "One employee's LMS enrollments (point lookup)",
+    "firstRunMs": 109,
+    "resultRows": 11,
+    "pgExecMs": 2,
+    "tables": {
+      "employee": {
+        "statements": 6,
+        "nodes": [
+          "Index Scan"
+        ],
+        "indexes": [
+          "employee_pkey"
+        ],
+        "rowsSent": 1,
+        "rowsRemoved": 5,
+        "where": "<ctid slice> \"id\" = '123456'"
+      },
+      "enrollment": {
+        "statements": 46,
+        "nodes": [
+          "Bitmap Heap Scan"
+        ],
+        "indexes": [],
+        "rowsSent": 11,
+        "rowsRemoved": 495,
+        "where": "<ctid slice> \"employee_id\" = '123456'"
+      }
+    },
+    "duckMs": 10,
+    "nativeMs": 1,
+    "sameResult": true,
+    "native": {
+      "ms": 1,
+      "scans": [
+        "employee:Index Scan(employee_pkey)",
+        "enrollment:Bitmap Heap Scan"
+      ]
+    }
+  },
+  {
+    "id": "S1b",
+    "name": "S1 with ctid slicing off",
+    "firstRunMs": 8,
+    "resultRows": 11,
+    "pgExecMs": 0,
+    "tables": {
+      "enrollment": {
+        "statements": 1,
+        "nodes": [
+          "Bitmap Heap Scan"
+        ],
+        "indexes": [],
+        "rowsSent": 11,
+        "rowsRemoved": 0,
+        "where": "\"employee_id\" = '123456'"
+      },
+      "employee": {
+        "statements": 1,
+        "nodes": [
+          "Index Scan"
+        ],
+        "indexes": [
+          "employee_pkey"
+        ],
+        "rowsSent": 1,
+        "rowsRemoved": 0,
+        "where": "\"id\" = '123456'"
+      }
+    },
+    "duckMs": 4,
+    "nativeMs": 1,
+    "sameResult": true,
+    "native": {
+      "ms": 1,
+      "scans": [
+        "employee:Index Scan(employee_pkey)",
+        "enrollment:Bitmap Heap Scan"
+      ]
+    }
+  },
+  {
+    "id": "S2",
+    "name": "Small group (Tax Services, ZA, level 6) and their enrollments",
+    "firstRunMs": 603,
+    "resultRows": 26,
+    "pgExecMs": 2260,
+    "tables": {
+      "employee": {
+        "statements": 6,
+        "nodes": [
+          "Tid Range Scan"
+        ],
+        "indexes": [],
+        "rowsSent": 26,
+        "rowsRemoved": 249974,
+        "where": "<ctid slice> \"service_line\" = 'Tax Services' COLLATE \"C\" AND \"country\" = 'ZA' COLLATE \"C\" AND \"level\" = '6'"
+      },
+      "enrollment": {
+        "statements": 46,
+        "nodes": [
+          "Tid Range Scan"
+        ],
+        "indexes": [],
+        "rowsSent": 4021335,
+        "rowsRemoved": 0,
+        "where": "<ctid slice> "
+      }
+    },
+    "duckMs": 390,
+    "nativeMs": 2,
+    "sameResult": true,
+    "native": {
+      "ms": 4,
+      "scans": [
+        "employee:Bitmap Heap Scan",
+        "enrollment:Bitmap Heap Scan"
+      ]
+    }
+  },
+  {
+    "id": "S3",
+    "name": "966 recent hires and their enrollments (above the 50-key IN limit)",
+    "firstRunMs": 397,
+    "resultRows": 966,
+    "pgExecMs": 1449,
+    "tables": {
+      "employee": {
+        "statements": 6,
+        "nodes": [
+          "Tid Range Scan"
+        ],
+        "indexes": [],
+        "rowsSent": 966,
+        "rowsRemoved": 249034,
+        "where": "<ctid slice> \"hire_date\" >= '2026-10-05'"
+      },
+      "enrollment": {
+        "statements": 46,
+        "nodes": [
+          "Tid Range Scan"
+        ],
+        "indexes": [],
+        "rowsSent": 4021335,
+        "rowsRemoved": 0,
+        "where": "<ctid slice> "
+      }
+    },
+    "duckMs": 288,
+    "nativeMs": 12,
+    "sameResult": true,
+    "native": {
+      "ms": 21,
+      "scans": [
+        "employee:Bitmap Heap Scan",
+        "enrollment:Index Only Scan(enrollment_employee_id_course_code_key)"
+      ]
+    }
+  },
+  {
+    "id": "S3b",
+    "name": "S3 with dynamic_or_filter_threshold = 2000",
+    "firstRunMs": 426,
+    "resultRows": 966,
+    "pgExecMs": 1578,
+    "tables": {
+      "employee": {
+        "statements": 6,
+        "nodes": [
+          "Tid Range Scan"
+        ],
+        "indexes": [],
+        "rowsSent": 966,
+        "rowsRemoved": 249034,
+        "where": "<ctid slice> \"hire_date\" >= '2026-10-05'"
+      },
+      "enrollment": {
+        "statements": 46,
+        "nodes": [
+          "Tid Range Scan"
+        ],
+        "indexes": [],
+        "rowsSent": 4021335,
+        "rowsRemoved": 0,
+        "where": "<ctid slice> "
+      }
+    },
+    "duckMs": 264,
+    "nativeMs": 9,
+    "sameResult": true,
+    "native": {
+      "ms": 21,
+      "scans": [
+        "employee:Bitmap Heap Scan",
+        "enrollment:Index Only Scan(enrollment_employee_id_course_code_key)"
+      ]
+    }
+  },
+  {
+    "id": "S4",
+    "name": "One service line (22,688 employees): enrollment status counts",
+    "firstRunMs": 591,
+    "resultRows": 2,
+    "pgExecMs": 2116,
+    "tables": {
+      "employee": {
+        "statements": 6,
+        "nodes": [
+          "Tid Range Scan"
+        ],
+        "indexes": [],
+        "rowsSent": 22688,
+        "rowsRemoved": 227312,
+        "where": "<ctid slice> \"service_line\" = 'Internal Operations' COLLATE \"C\""
+      },
+      "enrollment": {
+        "statements": 46,
+        "nodes": [
+          "Tid Range Scan"
+        ],
+        "indexes": [],
+        "rowsSent": 4021335,
+        "rowsRemoved": 0,
+        "where": "<ctid slice> "
+      }
+    },
+    "duckMs": 401,
+    "nativeMs": 241,
+    "sameResult": true,
+    "native": {
+      "ms": 436,
+      "scans": [
+        "enrollment:Seq Scan",
+        "employee:Bitmap Heap Scan"
+      ]
+    }
+  },
+  {
+    "id": "S5",
+    "name": "Firm-wide: open enrollments by service line (all 250K x 4.0M)",
+    "firstRunMs": 612,
+    "resultRows": 6,
+    "pgExecMs": 1929,
+    "tables": {
+      "employee": {
+        "statements": 6,
+        "nodes": [
+          "Tid Range Scan"
+        ],
+        "indexes": [],
+        "rowsSent": 250000,
+        "rowsRemoved": 0,
+        "where": "<ctid slice> "
+      },
+      "enrollment": {
+        "statements": 46,
+        "nodes": [
+          "Tid Range Scan"
+        ],
+        "indexes": [],
+        "rowsSent": 4021335,
+        "rowsRemoved": 0,
+        "where": "<ctid slice> "
+      }
+    },
+    "duckMs": 499,
+    "nativeMs": 662,
+    "sameResult": true,
+    "native": {
+      "ms": 1100,
+      "scans": [
+        "enrollment:Seq Scan",
+        "employee:Seq Scan"
+      ]
+    }
+  },
+  {
+    "id": "S6",
+    "name": "Same-database join: small group's compliance items (both tables in compliance)",
+    "firstRunMs": 923,
+    "resultRows": 26,
+    "pgExecMs": 3531,
+    "tables": {
+      "employee": {
+        "statements": 6,
+        "nodes": [
+          "Tid Range Scan"
+        ],
+        "indexes": [],
+        "rowsSent": 26,
+        "rowsRemoved": 249974,
+        "where": "<ctid slice> \"service_line\" = 'Tax Services' COLLATE \"C\" AND \"country\" = 'ZA' COLLATE \"C\" AND \"level\" = '6'"
+      },
+      "compliance_item": {
+        "statements": 113,
+        "nodes": [
+          "Tid Range Scan"
+        ],
+        "indexes": [],
+        "rowsSent": 7420035,
+        "rowsRemoved": 0,
+        "where": "<ctid slice> "
+      }
+    },
+    "duckMs": 625,
+    "nativeMs": 2,
+    "sameResult": true,
+    "native": {
+      "ms": 1,
+      "scans": [
+        "employee:Bitmap Heap Scan",
+        "compliance_item:Index Only Scan(item_employee_idx)"
+      ]
+    }
+  },
+  {
+    "id": "S6b",
+    "name": "S6 handed to Postgres with postgres_query()",
+    "firstRunMs": 9,
+    "resultRows": 26,
+    "pgExecMs": 1,
+    "tables": {
+      "employee+compliance_item": {
+        "statements": 1,
+        "nodes": [],
+        "indexes": [],
+        "rowsSent": 26,
+        "rowsRemoved": 0,
+        "where": "e.service_line = 'Tax Services' AND e.country = 'ZA' AND e.level = 6 GROUP BY e.id) AS __unnamed_subquery "
+      }
+    },
+    "duckMs": 5,
+    "nativeMs": 1,
+    "sameResult": true,
+    "native": {
+      "ms": 1,
+      "scans": [
+        "employee:Bitmap Heap Scan",
+        "compliance_item:Index Only Scan(item_employee_idx)"
+      ]
+    }
+  },
+  {
+    "id": "S7",
+    "name": "Three-way: small group's items joined to LMS progress",
+    "firstRunMs": 1680,
+    "resultRows": 2,
+    "pgExecMs": 6434,
+    "tables": {
+      "employee": {
+        "statements": 6,
+        "nodes": [
+          "Tid Range Scan"
+        ],
+        "indexes": [],
+        "rowsSent": 26,
+        "rowsRemoved": 249974,
+        "where": "<ctid slice> \"service_line\" = 'Tax Services' COLLATE \"C\" AND \"country\" = 'ZA' COLLATE \"C\" AND \"level\" = '6'"
+      },
+      "enrollment": {
+        "statements": 46,
+        "nodes": [
+          "Tid Range Scan"
+        ],
+        "indexes": [],
+        "rowsSent": 4021335,
+        "rowsRemoved": 0,
+        "where": "<ctid slice> "
+      },
+      "compliance_item": {
+        "statements": 113,
+        "nodes": [
+          "Tid Range Scan"
+        ],
+        "indexes": [],
+        "rowsSent": 7420035,
+        "rowsRemoved": 0,
+        "where": "<ctid slice> "
+      }
+    },
+    "duckMs": 1370,
+    "nativeMs": 12,
+    "sameResult": true,
+    "native": {
+      "ms": 12,
+      "scans": [
+        "employee:Bitmap Heap Scan",
+        "enrollment:Bitmap Heap Scan",
+        "compliance_item:Index Scan(compliance_item_course_code_employee_id_key)"
+      ]
+    }
+  }
+]

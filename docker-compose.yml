@@ -1,0 +1,66 @@
+# Local test stack: Postgres + audit service + compliance simulator with the live dashboard.
+#   docker compose up --build        then open http://localhost:4000
+# Everything is synthetic dev data; credentials below are throwaway and the ports bind to localhost only.
+# Every simulator start reseeds the firm and clears the audit trail (set SIM_RESEED=false to keep data).
+name: auditservice
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: postgres
+    # fsync off: fast, disposable dev database. Never use these settings for real data.
+    command: ["postgres", "-c", "fsync=off", "-c", "synchronous_commit=off", "-c", "full_page_writes=off",
+              "-c", "shared_buffers=512MB", "-c", "max_connections=200"]
+    volumes:
+      - ./docker/postgres-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:55432:5432"
+    healthcheck:
+      # over TCP: the image's first-run init server listens on the unix socket only, so this passes after init
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d lms"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  audit:
+    build: { context: ., dockerfile: Dockerfile }
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      AUDIT_DATABASE_URL: postgres://postgres:postgres@postgres:5432/audit
+      AUDIT_API_KEYS: >-
+        [{"name":"simulator","key":"sim-writer-key-0123456789","tenants":["compliance"],"scopes":["write","read","admin"]},
+         {"name":"dashboard","key":"sim-reader-key-0123456789","tenants":["compliance"],"scopes":["read"]}]
+      AUDIT_ROLES: api,maintenance
+      AUDIT_PORT: "8080"
+      AUDIT_MIGRATE_ON_START: "true"
+      AUDIT_DB_POOL_MAX: "20"
+      AUDIT_LOG_LEVEL: warn
+      AUDIT_MCP_STATEMENT_TIMEOUT_MS: "20000"
+    ports:
+      - "127.0.0.1:8080:8080"
+
+  simulator:
+    build: { context: ., dockerfile: docker/simulator.Dockerfile }
+    depends_on:
+      postgres: { condition: service_healthy }
+      audit: { condition: service_started }
+    environment:
+      SIM_COMPLIANCE_DB_URL: postgres://postgres:postgres@postgres:5432/compliance
+      SIM_LMS_DB_URL: postgres://postgres:postgres@postgres:5432/lms
+      SIM_AUDIT_DB_URL: postgres://postgres:postgres@postgres:5432/audit
+      SIM_AUDIT_URL: http://audit:8080
+      SIM_AUDIT_WRITE_KEY: sim-writer-key-0123456789
+      SIM_AUDIT_READ_KEY: sim-reader-key-0123456789
+      SIM_SCALE: ${SIM_SCALE:-0.1}
+      SIM_SPEED: ${SIM_SPEED:-144}
+      SIM_RESEED: ${SIM_RESEED:-true}
+      # optional: enables the "Ask the audit trail" box (natural language over the MCP tools)
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    ports:
+      - "127.0.0.1:4000:4000"
+
+volumes:
+  pgdata:

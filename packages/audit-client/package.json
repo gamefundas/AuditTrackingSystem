@@ -1,0 +1,24 @@
+{
+  "name": "@auditservice/client",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./postgres": { "types": "./dist/postgres-outbox.d.ts", "default": "./dist/postgres-outbox.js" }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": { "postgres": "^3.4.0" },
+  "peerDependenciesMeta": { "postgres": { "optional": true } },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "postgres": "^3.4.5",
+    "typescript": "^5.6.0",
+    "vitest": "^3.0.0"
+  }
+}

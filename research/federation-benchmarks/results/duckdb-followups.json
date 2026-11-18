@@ -1,0 +1,128 @@
+[
+  {
+    "id": "S2-noctid",
+    "name": "S2 with ctid slicing off",
+    "firstRunMs": 1711,
+    "resultRows": 26,
+    "pgExecMs": 1572,
+    "tables": {
+      "enrollment": {
+        "statements": 1,
+        "nodes": [
+          "Seq Scan"
+        ],
+        "indexes": [],
+        "rowsSent": 4021335,
+        "rowsRemoved": 0,
+        "where": null
+      },
+      "employee": {
+        "statements": 1,
+        "nodes": [
+          "Seq Scan"
+        ],
+        "indexes": [],
+        "rowsSent": 26,
+        "rowsRemoved": 83325,
+        "where": "\"service_line\" = 'Tax Services' COLLATE \"C\" AND \"country\" = 'ZA' COLLATE \"C\" AND \"level\" = '6'"
+      }
+    },
+    "duckMs": 1224,
+    "nativeMs": 2,
+    "sameResult": true,
+    "native": {
+      "ms": 2,
+      "scans": [
+        "employee:Bitmap Heap Scan",
+        "enrollment:Bitmap Heap Scan"
+      ]
+    }
+  },
+  {
+    "id": "S2-keys",
+    "name": "S2 as a two-step dependent join: fetch the 26 keys, then query enrollments with a literal IN list",
+    "firstRunMs": 41,
+    "resultRows": 26,
+    "pgExecMs": 33,
+    "tables": {
+      "enrollment": {
+        "statements": 46,
+        "nodes": [
+          "Bitmap Heap Scan",
+          "Tid Range Scan"
+        ],
+        "indexes": [],
+        "rowsSent": 520,
+        "rowsRemoved": 84215,
+        "where": "<ctid slice> \"employee_id\" IN ('12616', '22991', '23180', '26780', '44830', '61960', '73092', '74923', '76474', '76698', '85482', '90135', '98595', '99081', '118430', '122867', '132015', '132308', '158136', '194074', '21"
+      }
+    },
+    "duckMs": 20,
+    "nativeMs": 2,
+    "sameResult": true,
+    "native": {
+      "ms": 1,
+      "scans": [
+        "enrollment:Bitmap Heap Scan"
+      ]
+    }
+  },
+  {
+    "id": "S3-keys",
+    "name": "S3 as a two-step dependent join (966 keys in the IN list)",
+    "firstRunMs": 241,
+    "resultRows": 966,
+    "pgExecMs": 733,
+    "tables": {
+      "enrollment": {
+        "statements": 46,
+        "nodes": [
+          "Tid Range Scan"
+        ],
+        "indexes": [],
+        "rowsSent": 18270,
+        "rowsRemoved": 4003065,
+        "where": "<ctid slice> \"employee_id\" IN ('301', '347', '410', '589', '933', '964', '1097', '1220', '1296', '2208', '3157', '3631', '3691', '3755', '3995', '4144', '4605', '4695', '5017', '5096', '5747', '5963', '6040', '6121', '61"
+      }
+    },
+    "duckMs": 138,
+    "nativeMs": 7,
+    "sameResult": true,
+    "native": {
+      "ms": 13,
+      "scans": [
+        "enrollment:Index Only Scan(enrollment_employee_id_course_code_key)"
+      ]
+    }
+  },
+  {
+    "id": "S3-keys-noctid",
+    "name": "S3-keys with ctid slicing off",
+    "firstRunMs": 35,
+    "resultRows": 966,
+    "pgExecMs": 20,
+    "tables": {
+      "enrollment": {
+        "statements": 1,
+        "nodes": [
+          "Index Only Scan"
+        ],
+        "indexes": [
+          "enrollment_employee_id_course_code_key"
+        ],
+        "rowsSent": 18270,
+        "rowsRemoved": 0,
+        "where": "\"employee_id\" IN ('301', '347', '410', '589', '933', '964', '1097', '1220', '1296', '2208', '3157', '3631', '3691', '3755', '3995', '4144', '4605', '4695', '5017', '5096', '5747', '5963', '6040', '6121', '6192', '6307', "
+      }
+    },
+    "duckMs": 23,
+    "nativeMs": 9,
+    "sameResult": true,
+    "native": {
+      "ms": 13,
+      "scans": [
+        "enrollment:Index Only Scan(enrollment_employee_id_course_code_key)"
+      ]
+    }
+  }
+]

@@ -1,0 +1,2056 @@
+[
+  {
+    "id": "S1",
+    "resultRows": 11,
+    "statements": [
+      {
+        "db": "compliance",
+        "rows": 1,
+        "ms": 0,
+        "scans": [
+          "employee:Index Scan(employee_pkey)"
+        ],
+        "sql": "SELECT \"id\", \"email\" FROM \"compliance\".\"public\".\"employee\" WHERE \"id\" = '123456'"
+      },
+      {
+        "db": "lms",
+        "rows": 11,
+        "ms": 0,
+        "scans": [
+          "enrollment:Bitmap Heap Scan"
+        ],
+        "sql": "SELECT \"course_code\", \"progress\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE \"employee_id\" = '123456'"
+      }
+    ]
+  },
+  {
+    "id": "S2",
+    "resultRows": 26,
+    "statements": [
+      {
+        "db": "compliance",
+        "rows": 26,
+        "ms": 0.1,
+        "scans": [
+          "employee:Bitmap Heap Scan"
+        ],
+        "sql": "SELECT \"id\" FROM \"compliance\".\"public\".\"employee\" WHERE \"country\" = CAST('ZA' AS \"text\") AND \"level\" = '6' AND \"service_line\" = CAST('Tax Services' AS \"text\")"
+      },
+      {
+        "db": "lms",
+        "rows": 520,
+        "ms": 0.8,
+        "scans": [
+          "enrollment:Bitmap Heap Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE \"employee_id\" IN ('12616','22991','23180','26780','44830','61960','73092','74923','76474','76698','85482','90135','98595','99081','118430','122867','132015','132308','158136','194074','210680','221983','227803','236685','240646','248987')"
+      }
+    ]
+  },
+  {
+    "id": "S3",
+    "resultRows": 966,
+    "statements": [
+      {
+        "db": "compliance",
+        "rows": 966,
+        "ms": 1.4,
+        "scans": [
+          "employee:Bitmap Heap Scan"
+        ],
+        "sql": "SELECT \"id\" FROM \"compliance\".\"public\".\"employee\" WHERE \"hire_date\" >= '2026-10-05'"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 641.2,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 575.6,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 683.7,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 712.2,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 703,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 780.6,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 589.8,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 626.4,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 610.8,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 572.3,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 572.5,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 601.3,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 580.9,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 564.5,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 575.6,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 574,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 622.9,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 621.1,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 579,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 594.1,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 573.6,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 607.4,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 578.3,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 605.5,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 671.8,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 555.8,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 615.8,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 645.6,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 649.5,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 601.1,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 567.3,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 570.5,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 633,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 585,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 594.6,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 621.7,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 581.9,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 603.8,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 618.6,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 627.2,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      },
+      {
+        "db": "lms",
+        "rows": 4007429,
+        "ms": 563.4,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '301' AND \"employee_id\" <= '249447')"
+      }
+    ]
+  },
+  {
+    "id": "S3b",
+    "resultRows": 966,
+    "statements": [
+      {
+        "db": "compliance",
+        "rows": 966,
+        "ms": 1.1,
+        "scans": [
+          "employee:Bitmap Heap Scan"
+        ],
+        "sql": "SELECT \"id\" FROM \"compliance\".\"public\".\"employee\" WHERE \"hire_date\" >= '2026-10-05'"
+      },
+      {
+        "db": "lms",
+        "rows": 18270,
+        "ms": 6.4,
+        "scans": [
+          "enrollment:Index Only Scan(enrollment_employee_id_course_code_key)"
+        ],
+        "sql": "SELECT \"employee_id\" FROM \"lms\".\"public\".\"enrollment\" WHERE \"employee_id\" IN ('301','347','410','589','933','964','1097','1220','1296','2208','3157','3631','3691','3755','3995','4144','4605','4695','5017','5096','5747','5963','6040','6121','6192','6307','6309','6393','6545','6662','6676','6860','6986','7581','7612','7726','7812','7816','7820','8389','8649','8780','8999','9547','9891','9981','1030"
+      }
+    ]
+  },
+  {
+    "id": "S4",
+    "resultRows": 2,
+    "statements": [
+      {
+        "db": "compliance",
+        "rows": 22688,
+        "ms": 13.5,
+        "scans": [
+          "employee:Bitmap Heap Scan"
+        ],
+        "sql": "SELECT \"id\" FROM \"compliance\".\"public\".\"employee\" WHERE \"service_line\" = CAST('Internal Operations' AS \"text\")"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 669.9,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 639.8,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 641,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 650.3,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 789.2,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 696.5,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 707.6,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 679,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 645.7,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 772.3,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 628.9,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 719.8,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 713.5,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 738.4,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 648.4,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 717.3,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 693.8,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 661.8,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 695.8,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 631.2,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 673,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 715.9,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 767.4,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 667.1,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 666.8,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 638.8,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 629.4,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 631.1,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 623.4,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 707.9,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 747.7,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 710,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 722.2,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 688.3,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 643.1,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 746.8,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 646.2,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 641.1,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 628.7,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 637.9,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 800.6,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 873.7,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 903.1,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 752.9,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 723.9,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 889.1,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 802.1,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 728.6,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 726.6,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 695.6,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 760.2,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 814.2,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 711.7,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 814.3,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 697.4,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 742.1,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 849.3,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 655.9,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 685.4,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 633.9,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 735.9,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 721.5,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 689.4,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 757.8,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 644,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 679,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 641.3,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 681,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 785.7,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 604.8,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 615.9,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 651,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 743.7,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 637,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 627.4,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 654.6,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 727.1,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 737.7,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 700.8,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 768.5,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      },
+      {
+        "db": "lms",
+        "rows": 4020624,
+        "ms": 627.7,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"status\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '7' AND \"employee_id\" <= '249963')"
+      }
+    ]
+  },
+  {
+    "id": "S5",
+    "resultRows": 6,
+    "statements": [
+      {
+        "db": "compliance",
+        "rows": 250000,
+        "ms": 37.3,
+        "scans": [
+          "employee:Seq Scan"
+        ],
+        "sql": "SELECT \"id\", \"service_line\" FROM \"compliance\".\"public\".\"employee\""
+      },
+      {
+        "db": "compliance",
+        "rows": 250000,
+        "ms": 38.2,
+        "scans": [
+          "employee:Seq Scan"
+        ],
+        "sql": "SELECT \"id\", \"service_line\" FROM \"compliance\".\"public\".\"employee\""
+      },
+      {
+        "db": "compliance",
+        "rows": 250000,
+        "ms": 42.4,
+        "scans": [
+          "employee:Seq Scan"
+        ],
+        "sql": "SELECT \"id\", \"service_line\" FROM \"compliance\".\"public\".\"employee\""
+      },
+      {
+        "db": "compliance",
+        "rows": 250000,
+        "ms": 40.1,
+        "scans": [
+          "employee:Seq Scan"
+        ],
+        "sql": "SELECT \"id\", \"service_line\" FROM \"compliance\".\"public\".\"employee\""
+      },
+      {
+        "db": "compliance",
+        "rows": 250000,
+        "ms": 46.7,
+        "scans": [
+          "employee:Seq Scan"
+        ],
+        "sql": "SELECT \"id\", \"service_line\" FROM \"compliance\".\"public\".\"employee\""
+      },
+      {
+        "db": "compliance",
+        "rows": 250000,
+        "ms": 48.4,
+        "scans": [
+          "employee:Seq Scan"
+        ],
+        "sql": "SELECT \"id\", \"service_line\" FROM \"compliance\".\"public\".\"employee\""
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 665.8,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 723,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 640.7,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 609.9,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 676.8,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 661.2,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 655.7,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 651.9,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 630.6,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 616.8,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 618.1,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 624.5,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 698.3,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 657.1,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 744,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 655.3,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 657.1,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 683.5,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 689.3,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 647.7,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 658,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 634.5,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 654.5,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 721.9,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 655.6,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 665,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 612.9,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 697.3,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 685.4,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 653.1,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 616.7,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 668.5,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 699.4,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 665.8,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 792.9,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 760.6,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 885.7,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 841.4,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 702.7,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 712.9,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 654.9,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 756.2,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 636.4,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 687.8,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 682.7,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 825.4,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 719,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 694.3,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 691.6,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 755.1,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 680.2,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 628.5,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 629.2,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 624.6,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 675.6,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 699.8,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 677.9,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 669.5,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 688.3,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 640.9,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 653.1,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 616.6,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 664.1,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 640.8,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 686.7,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 670.1,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 679.6,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 643.6,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 733.3,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 611,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 663.7,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 694.9,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 650.3,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 685,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 703,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 711.9,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 670.1,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 770.7,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 794.3,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 967.5,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      },
+      {
+        "db": "lms",
+        "rows": 4021335,
+        "ms": 795.4,
+        "scans": [
+          "enrollment:Seq Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE (\"employee_id\" >= '1' AND \"employee_id\" <= '250000')"
+      }
+    ]
+  },
+  {
+    "id": "S6",
+    "resultRows": 26,
+    "statements": [
+      {
+        "db": "compliance",
+        "rows": 26,
+        "ms": 0.8,
+        "scans": [
+          "employee:Bitmap Heap Scan",
+          "compliance_item:Index Only Scan(item_employee_idx)"
+        ],
+        "sql": "SELECT \"id_1\", \"_pfgnrtd_2\" FROM (SELECT \"id_1\", count(*) AS \"_pfgnrtd_2\" FROM (SELECT \"employee_id_0\", \"id_1\" FROM (SELECT \"employee_id\" AS \"employee_id_0\" FROM (SELECT \"employee_id\" FROM \"compliance\".\"public\".\"compliance_item\") l) l INNER JOIN (SELECT \"id\" AS \"id_1\" FROM (SELECT \"id\" FROM \"compliance\".\"public\".\"employee\" WHERE \"country\" = CAST('ZA' AS \"text\") AND \"level\" = '6' AND \"service_line\""
+      }
+    ]
+  },
+  {
+    "id": "S6b",
+    "resultRows": 26,
+    "statements": [
+      {
+        "db": "compliance",
+        "rows": 26,
+        "ms": 0.6,
+        "scans": [
+          "employee:Bitmap Heap Scan",
+          "compliance_item:Index Only Scan(item_employee_idx)"
+        ],
+        "sql": "SELECT \"id\", \"n\" FROM (SELECT e.id, count(*) AS n FROM employee e JOIN compliance_item i ON i.employee_id = e.id WHERE e.service_line = 'Tax Services' AND e.country = 'ZA' AND e.level = 6 GROUP BY e.id) o"
+      }
+    ]
+  },
+  {
+    "id": "S7",
+    "resultRows": 2,
+    "statements": [
+      {
+        "db": "compliance",
+        "rows": 26,
+        "ms": 0.1,
+        "scans": [
+          "employee:Bitmap Heap Scan"
+        ],
+        "sql": "SELECT \"id\" FROM \"compliance\".\"public\".\"employee\" WHERE \"country\" = CAST('ZA' AS \"text\") AND \"level\" = '6' AND \"service_line\" = CAST('Tax Services' AS \"text\")"
+      },
+      {
+        "db": "lms",
+        "rows": 520,
+        "ms": 0.6,
+        "scans": [
+          "enrollment:Bitmap Heap Scan"
+        ],
+        "sql": "SELECT \"employee_id\", \"course_code\", \"progress\" FROM \"lms\".\"public\".\"enrollment\" WHERE \"employee_id\" IN ('12616','22991','23180','26780','44830','61960','73092','74923','76474','76698','85482','90135','98595','99081','118430','122867','132015','132308','158136','194074','210680','221983','227803','236685','240646','248987')"
+      },
+      {
+        "db": "compliance",
+        "rows": 520,
+        "ms": 2.3,
+        "scans": [
+          "compliance_item:Index Scan(compliance_item_course_code_employee_id_key)"
+        ],
+        "sql": "SELECT \"course_code\", \"employee_id\", \"status\" FROM \"compliance\".\"public\".\"compliance_item\" WHERE \"employee_id\" IN ('12616','22991','23180','26780','44830','61960','73092','74923','76474','76698','85482','90135','98595','99081','118430','122867','132015','132308','158136','194074','210680','221983','227803','236685','240646','248987') AND \"course_code\" IN (CAST('AN-ABC-EM' AS \"text\"),CAST('AN-AIU-E"
+      }
+    ]
+  }
+]

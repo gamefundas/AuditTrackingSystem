@@ -1,0 +1,16 @@
+long-lived, no ts bound              rows=25  partitions_scanned=183  buffers=447  plan_ms=60.87  exec_ms_median=3.77
+long-lived, ts>=first_ts (as code)   rows=25  partitions_scanned=183  buffers=447  plan_ms=46.95  exec_ms_median=3.85
+long-lived, + retention_class=1      rows=25  partitions_scanned=85  buffers=121  plan_ms=30.10  exec_ms_median=1.57
+recent, no ts bound                  rows=10  partitions_scanned=183  buffers=432  plan_ms=42.41  exec_ms_median=3.17
+recent, ts>=first_ts (as code)       rows=10  partitions_scanned=9  buffers=16  plan_ms=4.45  exec_ms_median=0.16
+--- prepared statement, default plan_cache_mode (one connection, 10 calls, different entities) ---
+Planning Time: 46.084 ms	Execution Time: 3.809 ms
+Planning Time: 19.175 ms	Execution Time: 2.871 ms
+Planning Time: 15.501 ms	Execution Time: 1.713 ms
+Planning Time: 14.360 ms	Execution Time: 1.573 ms
+Planning Time: 16.367 ms	Execution Time: 1.909 ms
+Planning Time: 14.936 ms	Execution Time: 2.445 ms
+Planning Time: 0.067 ms	Execution Time: 1.468 ms
+Planning Time: 0.033 ms	Execution Time: 1.249 ms
+Planning Time: 0.039 ms	Execution Time: 1.310 ms
+Planning Time: 0.033 ms	Execution Time: 1.158 ms

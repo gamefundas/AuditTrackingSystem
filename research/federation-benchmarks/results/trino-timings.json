@@ -1,0 +1,83 @@
+[
+  {
+    "id": "S1",
+    "resultRows": 11,
+    "pgExecMs": 0,
+    "tables": {},
+    "trinoMs": 139,
+    "nativeMs": 1,
+    "sameResult": true
+  },
+  {
+    "id": "S2",
+    "resultRows": 26,
+    "pgExecMs": 0,
+    "tables": {},
+    "trinoMs": 180,
+    "nativeMs": 2,
+    "sameResult": true
+  },
+  {
+    "id": "S3",
+    "resultRows": 966,
+    "pgExecMs": 0,
+    "tables": {},
+    "trinoMs": 1406,
+    "nativeMs": 10,
+    "sameResult": true
+  },
+  {
+    "id": "S3b",
+    "resultRows": 966,
+    "pgExecMs": 0,
+    "tables": {},
+    "trinoMs": 208,
+    "nativeMs": 14,
+    "sameResult": true
+  },
+  {
+    "id": "S4",
+    "resultRows": 2,
+    "pgExecMs": 0,
+    "tables": {},
+    "trinoMs": 7185,
+    "nativeMs": 229,
+    "sameResult": true
+  },
+  {
+    "id": "S5",
+    "resultRows": 6,
+    "pgExecMs": 0,
+    "tables": {},
+    "trinoMs": 2380,
+    "nativeMs": 623,
+    "sameResult": true
+  },
+  {
+    "id": "S6",
+    "resultRows": 26,
+    "pgExecMs": 0,
+    "tables": {},
+    "trinoMs": 82,
+    "nativeMs": 1,
+    "sameResult": true
+  },
+  {
+    "id": "S6b",
+    "resultRows": 26,
+    "pgExecMs": 0,
+    "tables": {},
+    "trinoMs": 47,
+    "nativeMs": 1,
+    "sameResult": true
+  },
+  {
+    "id": "S7",
+    "resultRows": 2,
+    "pgExecMs": 0,
+    "tables": {},
+    "trinoMs": 239,
+    "nativeMs": 5,
+    "sameResult": true
+  }
+]

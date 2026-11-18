@@ -1,0 +1,36 @@
+# NOTE: not run in the session that created it - verify on first push.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: audit_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      AUDIT_TEST_DATABASE_URL: postgres://postgres@localhost:5432/audit_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # simulator imports @auditservice/client via its dist/ types, so build before typecheck
+      - run: pnpm -r build
+      - run: pnpm typecheck
+      - run: pnpm test
+      - name: Tests without prepared statements (transaction-pooler mode)
+        run: |
+          AUDIT_TEST_PREPARE=false pnpm --filter @auditservice/service test
+          AUDIT_TEST_PREPARE=false pnpm --filter @auditservice/outbox-relay test
