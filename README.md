@@ -58,9 +58,13 @@ the last time**. Node.js + Postgres (built for Azure Database for PostgreSQL), p
 ## Quick start (development)
 
 **Just want to try it?** See **[docs/LOCAL-SETUP.md](docs/LOCAL-SETUP.md)** — a ten-minute end-to-end
-walkthrough from `git clone` to clicking through the dashboard. Only needs Docker Desktop.
+walkthrough from `git clone` to clicking through the dashboard.
 
-TL;DR: `docker compose up --build`, then open http://localhost:4000. See also `docs/SIMULATOR.md`.
+TL;DR, either:
+- **Node only, no Docker or Postgres install:** `pnpm install && pnpm demo` (Postgres 16 comes from npm), or
+- **Docker:** `docker compose up --build`,
+
+then open http://localhost:4000. See also `docs/SIMULATOR.md`.
 
 To run the service on its own:
 
@@ -88,13 +92,18 @@ curl "localhost:8080/v1/entities/policy/p1/changes?sinceVersion=1" -H "authoriza
 |---|---|---|
 | `POST /audit` | write | Submit an entity snapshot. `201` if stored, `200` if skipped/replayed. Supports `idempotencyKey`, `expectedVersion`, `onNoChange`. |
 | `GET /entities/:type/:id[?version=\|asOf=]` | read | Current or historical state (reconstructed). |
-| `GET /entities/:type/:id/versions[?includeDelta=true]` | read | Event history, newest first. |
+| `GET /entities/:type/:id/versions[?includeDelta=true]` | read | Event history, newest first. Each event has `invalidated` (admin flag or `null`); `invalid=exclude\|only` filters (also on `/changes`, and as `filters.invalid` on `/search`). |
 | `GET /entities/:type/:id/changes?sinceVersion=\|since=` | read | Events since a point **plus the net difference** between then and now. |
 | `GET /entities/:type/:id/compare?from=&to=` | read | Delta between two versions. |
-| `GET /entities/:type/:id/verify` | read | Recompute the hash chain. |
+| `GET /entities/:type/:id/verify[?deep=true]` | read | Recompute the hash chain. `deep=true` also rebuilds every version from the stored snapshots and deltas and re-hashes it, catching edits to the stored data itself. |
 | `POST /search` | read | Filter across all entities: type, id, actions, actor, correlation id, tags, time range, `changedPathsAny`; keyset pagination. |
 | `POST /search/current` | read | Find entities whose **current** state contains a JSON fragment. |
 | `PUT /config/entity-types/:type` | admin | Per-type policy: `onNoChange`, `ignorePaths`, `arrayKeys`, `snapshotEvery`, `retentionClass`, `maxPayloadBytes`. |
+| `POST /admin/events/:id/invalidate` | audit-admin | Flag an event invalid: `{reason (≥10 chars), ticket?, onBehalfOf?}`. The event is **not changed** and is still returned everywhere, marked `invalidated`. `409` if already invalid. |
+| `POST /admin/events/:id/reinstate` | audit-admin | Reverse a flag (same body). `409` if not currently invalid. |
+| `GET /admin/invalid-events`, `GET /admin/flags`, `GET /admin/events/:id` | audit-admin | Events currently invalid (with the event), the decision log, and one event with every decision about it. |
+| `GET /admin/flags/verify` | audit-admin | Recompute the tenant's hash chain of flag decisions. |
+| `POST /admin/verify-sweep` | audit-admin | Deep-verify many entities, `limit` at a time: `{entityType?, after?, limit?}` returns the entities with problems and a `next` cursor. |
 | `GET /healthz`, `/readyz` | none | Liveness / readiness. |
 
 Entity ids containing `/` must be URL-encoded. The tenant always comes from the credential's grant; a request

@@ -2,9 +2,12 @@ import type { Sql } from "../db.js";
 import { AuditError } from "../errors.js";
 import type { Json } from "../core/canonical.js";
 import { computeRowHash } from "../core/chain.js";
+import { canonicalize, sha256 } from "../core/canonical.js";
 import { changedPaths, getDiffer, type Delta } from "../core/diff.js";
 import type { PolicyStore } from "./policy-store.js";
 import { resolvePolicy, type OnNoChange } from "../core/policy.js";
+import { invalidCond, type InvalidFilter } from "./validity.js";
+import { annotate, type InvalidMark } from "./flags.js";
 
 export interface EntityRef {
   tenantId: string;
@@ -31,6 +34,8 @@ export interface EventSummary {
   entityType?: string;
   entityId?: string;
   delta?: Delta | null;
+  /** The admin flag that currently marks this event invalid, or null when it is valid. */
+  invalidated?: InvalidMark | null;
 }
 
 export interface ReadDeps {
@@ -39,7 +44,7 @@ export interface ReadDeps {
   defaultOnNoChange: OnNoChange;
 }
 
-function toSummary(r: Record<string, any>, includeDelta = false): EventSummary {
+export function toSummary(r: Record<string, any>, includeDelta = false): EventSummary {
   const s: EventSummary = {
     id: r.id,
     version: r.version,
@@ -63,12 +68,17 @@ function toSummary(r: Record<string, any>, includeDelta = false): EventSummary {
   return s;
 }
 
-const SUMMARY_COLS = (sql: Sql) => sql`id, entity_type, entity_id, version, ts, occurred_at, action, actor_id, actor_type,
+export const SUMMARY_COLS = (sql: Sql) => sql`id, entity_type, entity_id, version, ts, occurred_at, action, actor_id, actor_type,
   actor_name, source, correlation_id, reason, tags, event_kind, payload_kind, changed_paths`;
+
+function andInvalid(sql: Sql, filter: InvalidFilter | undefined) {
+  const c = invalidCond(sql, filter);
+  return c ? sql`AND ${c}` : sql``;
+}
 
 export async function getHead(sql: Sql, e: EntityRef) {
   const r = await sql`
-    SELECT version, first_ts, last_ts, snapshot FROM entity_head
+    SELECT version, first_ts, last_ts, snapshot, content_hash FROM entity_head
      WHERE tenant_id = ${e.tenantId} AND entity_type = ${e.entityType} AND entity_id = ${e.entityId}`;
   return r[0];
 }
@@ -77,7 +87,7 @@ export async function getHead(sql: Sql, e: EntityRef) {
 export async function listVersions(
   sql: Sql,
   e: EntityRef,
-  opts: { limit?: number; beforeVersion?: number; includeDelta?: boolean } = {},
+  opts: { limit?: number; beforeVersion?: number; includeDelta?: boolean; invalid?: InvalidFilter } = {},
 ): Promise<EventSummary[]> {
   const limit = Math.min(Math.max(opts.limit ?? 50, 1), 500);
   const head = await getHead(sql, e);
@@ -88,9 +98,10 @@ export async function listVersions(
      WHERE tenant_id = ${e.tenantId} AND entity_type = ${e.entityType} AND entity_id = ${e.entityId}
        AND ts >= ${head.first_ts as Date}
        ${opts.beforeVersion !== undefined ? sql`AND version < ${opts.beforeVersion}` : sql``}
+       ${andInvalid(sql, opts.invalid)}
      ORDER BY version DESC
      LIMIT ${limit}`;
-  return rows.map((r) => toSummary(r, !!opts.includeDelta));
+  return annotate(sql, e.tenantId, rows.map((r) => toSummary(r, !!opts.includeDelta)));
 }
 
 /** Resolve a timestamp to the latest version at or before it. */
@@ -171,6 +182,7 @@ export async function changesSince(
   deps: ReadDeps,
   e: EntityRef,
   since: { version?: number; ts?: Date },
+  opts: { invalid?: InvalidFilter } = {},
 ) {
   const head = await getHead(deps.sql, e);
   if (!head) throw new AuditError(404, "not_found", "entity not found");
@@ -187,8 +199,9 @@ export async function changesSince(
     SELECT ${SUMMARY_COLS(deps.sql)}, delta FROM audit_event
      WHERE tenant_id = ${e.tenantId} AND entity_type = ${e.entityType} AND entity_id = ${e.entityId}
        AND ts >= ${head.first_ts as Date} AND version > ${sinceVersion}
+       ${andInvalid(deps.sql, opts.invalid)}
      ORDER BY version ASC`;
-  const events = rows.map((r) => toSummary(r, true));
+  const events = await annotate(deps.sql, e.tenantId, rows.map((r) => toSummary(r, true)));
   let net: Delta | null = null;
   if (sinceVersion >= 1) {
     const before = await stateAtVersion(deps.sql, e, sinceVersion);
@@ -221,6 +234,8 @@ export interface SearchFilters {
   occurredTo?: Date;
   /** event touched ANY of these paths (see changedPaths in the delta flattening rules) */
   changedPathsAny?: string[];
+  /** Events an admin flagged invalid: `include` (default, each marked), `exclude`, or `only`. */
+  invalid?: InvalidFilter;
 }
 
 export function encodeCursor(ts: Date, id: string): string {
@@ -252,6 +267,8 @@ export function filterConds(sql: Sql, tenantId: string, f: SearchFilters) {
   if (f.occurredFrom) conds.push(sql`COALESCE(occurred_at, ts) >= ${f.occurredFrom}`);
   if (f.occurredTo) conds.push(sql`COALESCE(occurred_at, ts) < ${f.occurredTo}`);
   if (f.changedPathsAny?.length) conds.push(sql`changed_paths && ${sql.array(f.changedPathsAny, 1009)}`);
+  const inv = invalidCond(sql, f.invalid);
+  if (inv) conds.push(inv);
   return conds;
 }
 
@@ -277,8 +294,9 @@ export async function search(
      LIMIT ${limit + 1}`;
   const page = rows.slice(0, limit);
   const last = page[page.length - 1];
+  const items = page.map((r) => toSummary(r, !!opts.includeDelta));
   return {
-    items: page.map((r) => toSummary(r, !!opts.includeDelta)),
+    items: await annotate(sql, tenantId, items),
     nextCursor: rows.length > limit && last ? encodeCursor(last.ts as Date, last.id as string) : null,
   };
 }
@@ -323,16 +341,33 @@ export async function searchCurrent(
   };
 }
 
+export interface VerifyResult {
+  ok: boolean;
+  checkedVersions: number;
+  firstVersion: number | null;
+  problems: { version: number; problem: string }[];
+  /** Present when deep verification ran: how many versions had their payload rebuilt and re-hashed. */
+  deep?: { payloadsChecked: number; unverifiable: number };
+}
+
 /**
  * Recompute the per-entity hash chain from the stored rows. Detects edited envelope fields,
  * removed or reordered rows, and broken links. (It cannot detect a rewritten tail by someone who
  * can also recompute hashes — that needs the signed checkpoints, which are not implemented yet.)
+ *
+ * With `deep`, it also rebuilds every version from the stored snapshots and deltas and checks the result against
+ * the stored content_hash, so an edit to only `snapshot` or `delta` is caught too. It also checks that each stored
+ * keyframe equals the previous version plus its delta, and that entity_head matches the rebuilt current state.
+ * Versions before the first remaining keyframe (history purged by retention) are counted as unverifiable.
+ * An edited delta makes every later version rebuild wrongly too, until the next keyframe: the first version
+ * reported is where the edit is.
  */
-export async function verifyChain(sql: Sql, e: EntityRef) {
+export async function verifyChain(sql: Sql, e: EntityRef, opts: { deep?: boolean } = {}): Promise<VerifyResult> {
   const head = await getHead(sql, e);
   if (!head) throw new AuditError(404, "not_found", "entity not found");
   const rows = await sql`
     SELECT version, ts, action, actor_id, event_kind, content_hash, prev_hash, row_hash
+           ${opts.deep ? sql`, payload_kind, snapshot, delta` : sql``}
       FROM audit_event
      WHERE tenant_id = ${e.tenantId} AND entity_type = ${e.entityType} AND entity_id = ${e.entityId}
        AND ts >= ${head.first_ts as Date}
@@ -356,5 +391,86 @@ export async function verifyChain(sql: Sql, e: EntityRef) {
   }
   const last = rows[rows.length - 1];
   if (last && (last.version as number) !== (head.version as number)) problems.push({ version: head.version as number, problem: "head version does not match last event" });
-  return { ok: problems.length === 0, checkedVersions: rows.length, firstVersion: rows[0]?.version ?? null, problems };
+
+  let deep: VerifyResult["deep"];
+  if (opts.deep) deep = verifyPayloads(rows, head, problems);
+  problems.sort((a, b) => a.version - b.version);
+  return { ok: problems.length === 0, checkedVersions: rows.length, firstVersion: rows[0]?.version ?? null, problems, ...(deep ? { deep } : {}) };
+}
+
+const hashOf = (state: Json) => sha256(canonicalize(state));
+
+/** Rebuild each version from the stored payload columns and compare with its content_hash. */
+function verifyPayloads(rows: Record<string, any>[], head: Record<string, any>, problems: { version: number; problem: string }[]) {
+  const differ = getDiffer([]); // patching follows the delta's own array indices; arrayKeys only matter for diffing
+  let state: Json | undefined;
+  let payloadsChecked = 0;
+  let unverifiable = 0;
+  for (const r of rows) {
+    const v = r.version as number;
+    if (r.payload_kind === "SNAPSHOT") {
+      if (r.snapshot == null) { problems.push({ version: v, problem: "SNAPSHOT row has no snapshot" }); state = undefined; continue; }
+      if (r.delta && state !== undefined) {
+        let patched: Json | undefined;
+        try { patched = differ.patch(state, r.delta as Delta); } catch { patched = undefined; }
+        if (patched === undefined || canonicalize(patched) !== canonicalize(r.snapshot as Json)) {
+          problems.push({ version: v, problem: "keyframe snapshot does not equal the previous version plus this delta (payload was modified)" });
+        }
+      }
+      state = r.snapshot as Json;
+    } else if (r.payload_kind === "DELTA") {
+      if (state === undefined) { unverifiable++; continue; }
+      if (r.delta == null) { problems.push({ version: v, problem: "DELTA row has no delta" }); state = undefined; continue; }
+      try {
+        state = differ.patch(state, r.delta as Delta);
+      } catch {
+        problems.push({ version: v, problem: "delta cannot be applied to the previous version (payload was modified)" });
+        state = undefined;
+        continue;
+      }
+    } else if (state === undefined) { // NONE: same content as the previous version
+      unverifiable++;
+      continue;
+    }
+    if (!hashOf(state).equals(r.content_hash as Buffer)) {
+      problems.push({ version: v, problem: "rebuilt payload does not match content_hash (snapshot or delta was modified)" });
+    }
+    payloadsChecked++;
+  }
+  const headVersion = head.version as number;
+  if (!hashOf(head.snapshot as Json).equals(head.content_hash as Buffer)) {
+    problems.push({ version: headVersion, problem: "entity_head snapshot does not match its content_hash (current state was modified)" });
+  } else if (state !== undefined && canonicalize(state) !== canonicalize(head.snapshot as Json)) {
+    problems.push({ version: headVersion, problem: "entity_head snapshot does not match the state rebuilt from history" });
+  }
+  return { payloadsChecked, unverifiable };
+}
+
+/**
+ * Deep-verify many entities of a tenant, in (entity_type, entity_id) order, `limit` at a time. Returns the
+ * entities with problems and a cursor to continue from; run it repeatedly to sweep a whole tenant.
+ */
+export async function verifySweep(
+  sql: Sql, tenantId: string,
+  o: { entityType?: string; after?: { entityType: string; entityId: string }; limit?: number } = {},
+) {
+  const limit = Math.min(Math.max(o.limit ?? 100, 1), 500);
+  const heads = await sql`
+    SELECT entity_type, entity_id FROM entity_head
+     WHERE tenant_id = ${tenantId}
+       ${o.entityType ? sql`AND entity_type = ${o.entityType}` : sql``}
+       ${o.after ? sql`AND (entity_type, entity_id) > (${o.after.entityType}, ${o.after.entityId})` : sql``}
+     ORDER BY entity_type, entity_id LIMIT ${limit}`;
+  const failed: { entityType: string; entityId: string; problems: VerifyResult["problems"] }[] = [];
+  let versions = 0;
+  for (const h of heads) {
+    const r = await verifyChain(sql, { tenantId, entityType: h.entity_type as string, entityId: h.entity_id as string }, { deep: true });
+    versions += r.checkedVersions;
+    if (!r.ok) failed.push({ entityType: h.entity_type as string, entityId: h.entity_id as string, problems: r.problems });
+  }
+  const lastHead = heads[heads.length - 1];
+  return {
+    checkedEntities: heads.length, checkedVersions: versions, failed,
+    next: heads.length === limit && lastHead ? { entityType: lastHead.entity_type as string, entityId: lastHead.entity_id as string } : null,
+  };
 }

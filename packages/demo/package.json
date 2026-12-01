@@ -1,0 +1,14 @@
+{
+  "name": "demo",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Runs the whole demo (Postgres, audit service, simulator + dashboard) with Node only: no Docker, no Postgres install.",
+  "scripts": {
+    "start": "node demo.mjs"
+  },
+  "dependencies": {
+    "embedded-postgres": "16.15.0-beta.19",
+    "postgres": "^3.4.9"
+  }
+}

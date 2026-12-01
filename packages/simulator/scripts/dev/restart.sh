@@ -15,7 +15,7 @@ fi
 cd "$SIMDIR" && pnpm build >/dev/null || exit 1
 if WANT=reseed has "$@"; then
   node dist/seed-cli.js | tail -1
-  psql -p $PGPORT -U postgres -h 127.0.0.1 -q audit -c "truncate audit_event, entity_head, access_log"
+  psql -p $PGPORT -U postgres -h 127.0.0.1 -q audit -c "truncate audit_event, entity_head, access_log, event_flag"
 fi
 setsid nohup node dist/main.js > "$LOG/sim.log" 2>&1 < /dev/null &
 sleep 5; tail -2 "$LOG/sim.log"

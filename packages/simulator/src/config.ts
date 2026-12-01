@@ -8,6 +8,8 @@ export interface SimConfig {
   auditUrl: string;
   auditWriteKey: string;
   auditReadKey: string;
+  /** Key with the audit-admin scope: lets the dashboard flag events invalid. Empty disables the admin panel. */
+  auditAdminKey?: string;
   tenant: string;
   dashboardPort: number;
   lmsPort: number;
@@ -31,6 +33,7 @@ export function loadSimConfig(env: NodeJS.ProcessEnv = process.env): SimConfig {
     auditUrl: env.SIM_AUDIT_URL ?? "http://127.0.0.1:8080",
     auditWriteKey: env.SIM_AUDIT_WRITE_KEY ?? "sim-writer-key-0123456789",
     auditReadKey: env.SIM_AUDIT_READ_KEY ?? "sim-reader-key-0123456789",
+    auditAdminKey: env.SIM_AUDIT_ADMIN_KEY === undefined ? "sim-auditor-key-0123456789" : env.SIM_AUDIT_ADMIN_KEY || undefined,
     tenant: env.SIM_TENANT ?? "compliance",
     dashboardPort: num(env.SIM_DASHBOARD_PORT, 4000),
     lmsPort: num(env.SIM_LMS_PORT, 4101),

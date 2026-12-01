@@ -102,16 +102,26 @@ export async function seedAll(cfg: SimConfig, log: (m: string) => void = console
   log(`${total.toLocaleString()} compliance items`);
 
   log("mirroring open enrollments into the LMS database");
-  const open = sql.unsafe(`
+  // postgres.js 3.4.x can leave a connection's socket paused after COPY ... TO STDOUT: CopyData pauses it when the
+  // stream buffer is full and only read() resumes it, which never runs after end-of-stream. Any later query on that
+  // pooled connection then hangs forever (timing-dependent; seen on every Windows reseed). So export on a throwaway
+  // single-connection client and destroy it afterwards instead of using the shared pool.
+  const exporter = postgres(cfg.complianceUrl, { max: 1, onnotice: () => {} });
+  const open = exporter.unsafe(`
     COPY (
       SELECT i.employee_id, i.course_code, i.assigned_at, i.due_date, i.progress, i.status, c.steps, e.utc_offset_min,
         CASE WHEN random() < (CASE WHEN i.due_date < '${S}' THEN 0.45 ELSE 0.05 END) THEN NULL
              ELSE '${S}'::timestamptz + (-ln(1.0 - random()) * GREATEST(0.7, LEAST(60, CASE WHEN i.due_date < '${S}' THEN 5 ELSE ((i.due_date - '${S}'::date) * 0.55 + 0.7) END))) * interval '1 day' END
       FROM compliance_item i JOIN course c ON c.code = i.course_code JOIN employee e ON e.id = i.employee_id
       WHERE i.status IN ('ASSIGNED','IN_PROGRESS')) TO STDOUT`);
-  const rd = await open.readable();
-  const wr = await lms.unsafe("COPY enrollment (employee_id, course_code, assigned_at, due_date, progress, status, steps, utc_offset_min, next_activity_at) FROM STDIN").writable();
-  await pipeline(rd, wr);
+  open.catch(() => {}); // destroying the exporter may reject the finished query; the pipeline reports real errors
+  try {
+    const rd = await open.readable();
+    const wr = await lms.unsafe("COPY enrollment (employee_id, course_code, assigned_at, due_date, progress, status, steps, utc_offset_min, next_activity_at) FROM STDIN").writable();
+    await pipeline(rd, wr);
+  } finally {
+    await exporter.end({ timeout: 0 });
+  }
 
   await sql`INSERT INTO poll_state (name, last_seq) VALUES ('lms', 0)`;
   await sql`ANALYZE`;

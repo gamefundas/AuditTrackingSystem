@@ -13,6 +13,7 @@ service, its MCP server and natural-language querying.
 | `packages/audit-client` (`@auditservice/client`) | Retrying `submit()`, `AuditOutbox.enqueue()` and the outbox relay used by client microservices. |
 | `packages/outbox-relay` (`@auditservice/outbox-relay`) | Standalone relay service for many client databases (`/status`, replicas, purge). |
 | `packages/simulator` | Mock LMS, Completion/Course/Notification services, 250K-employee seed, live dashboard, Audit page over MCP. |
+| `packages/demo` | `pnpm demo`: the whole stack with Node only (embedded PostgreSQL 16, no Docker). |
 
 Docs: `docs/FEATURES.md` (**what exists and how well verified - start here**), `docs/LOCAL-SETUP.md` (end-to-end walkthrough from clone to clicking the dashboard), `docs/CLIENT-GUIDE.md` (direct submit vs outbox, relay ops), `README.md` (usage/API/MCP/ops), `docs/DESIGN.md` (why, incl. schema evolution, idempotency, partitions and scale), `docs/DATA-MODEL.md` (**every table, column, index and partition**), `docs/SIMULATOR.md` (running the sim),
 `docs/PROJECT_CONTEXT.md` (**original requirements verbatim, decision log, status, backlog, lessons**),
@@ -27,6 +28,7 @@ architecture view, open in a browser), `research/federation-benchmarks/` (DuckDB
 - Audit store is separate from client microservices; Azure Blob is available (archiver written, never exercised).
 - Prefer Postgres.js; keep data access in `store/` modules so `pg` stays a drop-in fallback.
 - `audit_event` is append-only; only `entity_head` is mutable. App role = INSERT/SELECT on `audit_event`.
+  Admin "invalid" flags never touch events: they are append-only rows in `event_flag` (see `store/flags.ts`).
 - MCP/NL access goes through the same store read functions + auth + tenant scoping as REST. Never raw SQL, never
   write tools. Audit content returned to a model is untrusted data.
 - Privacy/safety: the simulator is synthetic. Do not put real employee data in it.
@@ -41,17 +43,20 @@ pnpm test
 AUDIT_TEST_PREPARE=false pnpm --filter @auditservice/service test     # pooler (no prepared statements) mode; run both
 pnpm --filter simulator test      # units + e2e (e2e creates/drops its own databases; needs a Postgres superuser URL, see test/e2e.test.ts)
 ```
+Portable demo with Node only: `pnpm demo` (`packages/demo/demo.mjs` starts PostgreSQL 16 from the `embedded-postgres`
+npm package with data in `.demo/`, then the audit service and simulator; `pnpm demo:reset` wipes it).
 On Windows (Docker Desktop, no bash needed): `docker compose up --build` runs the whole stack (dashboard on
 http://localhost:4000, audit API :8080, Postgres :55432 user/password `postgres`). For tests, reuse that Postgres:
 `docker compose up -d postgres`, `docker compose exec postgres psql -U postgres -c "CREATE DATABASE audit_test"`,
 `set AUDIT_TEST_DATABASE_URL=postgres://postgres:postgres@localhost:55432/audit_test`, then `pnpm test`.
 Throwaway local Postgres + sim helpers live in `packages/simulator/scripts/dev/` (`local-postgres.sh`, `restart.sh`,
 `verify.sh`, `mcp-day-queries.mjs`, `shot.mjs`). Copy `audit.env.example` to `audit.env` there (git-ignored).
-Baselines at last commit: audit-service 69 tests, client 11, outbox-relay 10, simulator 17 unit + 9 e2e, all passing (both prepared-statement modes for the service and the relay).
+Baselines at last commit: audit-service 87 tests, client 11, outbox-relay 10, simulator 17 unit + 9 e2e, all passing (both prepared-statement modes for the service and the relay).
 
 ## Code map (where to look)
 - `audit-service/src/store/write.ts` write path: canonicalize → hash → compare to head → delta/snapshot → chain.
-  `read.ts` search/history/reconstruction (`filterConds` builds all filters); `discovery.ts` for MCP discovery tools.
+  `read.ts` search/history/reconstruction (`filterConds` builds all filters); `discovery.ts` for MCP discovery tools;
+  `flags.ts` admin invalid/reinstate flags; `validity.ts` the `invalid=exclude|only` filter (invalid events are returned, marked, by default).
 - `core/` canonical JSON, jsondiffpatch wrapper, SHA-256 chain, per-entity-type policy (ignorePaths, arrayKeys, snapshotEvery, retentionClass, onNoChange).
 - `maintenance/` partitions, retention (DETACH CONCURRENTLY + DROP), archiver (local-fs tested, azure-blob untested), lease, scheduler.
 - `mcp/server.ts` 12 read-only tools + `MCP_INSTRUCTIONS`; `api/server.ts` REST (`/v1/audit`, `/v1/search`, `/v1/entities/...`, `/v1/config/entity-types/:type`).

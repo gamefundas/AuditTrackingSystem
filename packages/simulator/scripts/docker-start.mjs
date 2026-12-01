@@ -25,7 +25,7 @@ if (reseed) {
   await run(["dist/seed-cli.js"]);
   if (auditDb) {
     const sql = postgres(auditDb, { max: 1, onnotice: () => {} });
-    await sql`TRUNCATE audit_event, entity_head, access_log`;
+    await sql`TRUNCATE audit_event, entity_head, access_log, event_flag`;
     await sql.end();
     console.log("audit trail cleared to match the new seed");
   }

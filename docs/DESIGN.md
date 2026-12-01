@@ -166,3 +166,36 @@ Indicative local numbers (2 vCPU, untuned, Node and Postgres on one machine): ab
 
 Before production: a load test on the target Azure SKU with real payload sizes and the real number of client
 services; then the batch endpoint and relay batching.
+
+## Invalidating events (admin flags)
+An event that reached the store but is corrupt or wrong can be **flagged invalid** by an admin. Nothing in
+`audit_event` changes: the event's row, its hash chain and its partition stay exactly as written. The decision is a
+new append-only row in `event_flag`, so the audit store audits its own admins.
+
+* **What a flag records:** the event, `INVALIDATE` or `REINSTATE`, a required reason (at least 10 characters), an
+  optional ticket, the authenticated principal (`actor_id`), an optional `on_behalf_of` name supplied by the caller
+  (not verified: with API keys the principal is a system, e.g. the dashboard), and the time. Each tenant's flags
+  form their own hash chain (`GET /v1/admin/flags/verify`).
+* **State is the latest decision.** Invalidating an already invalid event or reinstating a valid one is refused
+  (409), so the log only holds decisions that changed something. Decisions for one tenant are serialised by a
+  transaction-level advisory lock (pooler-safe).
+* **Invalid events are still returned everywhere by default**: REST, every MCP tool, the dashboard. Each event in a
+  search, history or changes-since result carries `invalidated` (who flagged it, when, why, ticket), or `null` when
+  it is valid. **Consumers decide** whether to drop them: `invalid: "exclude"` leaves them out, `invalid: "only"`
+  lists just them, `include` is the default. That works on search, count, version history and changes-since, for
+  REST and MCP alike, with the ordinary `read` scope. Discovery counts (actions, fields, actors) count every event.
+* **Who can flag.** Only the new `audit-admin` scope can invalidate, reinstate and read the decision log
+  (`/v1/admin/*`). MCP stays read-only: no tool can flag anything.
+* **What a flag doesn't change.** Current state (`entity_head`) and rebuilding any version still use every event,
+  because each version is stored as a delta on the one before. If bad data is still in the current state, an
+  invalidation is followed by a correcting submission. Retention still drops a flagged event's partition on
+  schedule; its flags stay, showing the event as purged.
+* **Finding the event.** Event ids are UUIDv7 built from the receive time, so the service derives `ts` from the id
+  and reads exactly one partition; if that misses it falls back to a full lookup.
+* **Cost.** Marking a page of results is one extra lookup on `event_flag` (about 0.3 ms for 50 events). The
+  `exclude` / `only` filters are `NOT EXISTS` / `EXISTS` on `event_flag`, which Postgres hashes once per query.
+  Measured on the 7.8M-event benchmark database with 1,000 flags, with `exclude`: newest-50 search 3.7 → 4.3 ms,
+  entity history 3.5 → 3.2 ms (noise), a 100,000-row capped count 28 → 39 ms. (A per-row "latest flag" subquery was
+  tried first: the same count took 3.2 s.)
+* **Not built:** two-person approval (one admin requests, a second approves), and verified human identity, which
+  arrives with Entra ID tokens.

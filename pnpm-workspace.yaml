@@ -2,3 +2,9 @@ packages:
   - "packages/*"
 onlyBuiltDependencies:
   - esbuild
+  # postinstall only re-creates the symlinks between the bundled Postgres shared libraries (npm can't ship symlinks)
+  - "@embedded-postgres/darwin-arm64"
+  - "@embedded-postgres/darwin-x64"
+  - "@embedded-postgres/linux-arm64"
+  - "@embedded-postgres/linux-x64"
+  - "@embedded-postgres/windows-x64"

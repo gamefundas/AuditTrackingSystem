@@ -9,7 +9,7 @@ One place that says what exists, where it lives, how it was verified, and what i
 | Submit current state of any entity; hash compare to head; skip / save / eventOnly on no change (default, per entity type, per request) | `store/write.ts`, `core/policy.ts` | Tested |
 | Delta storage (jsondiffpatch, old+new kept), `changed_paths` (GIN), array identity keys, ignorePaths | `core/diff.ts` | Tested |
 | Snapshots: first write, every `snapshotEvery`, and at every partition boundary (partitions self-contained) | `store/write.ts` | Tested |
-| Per-entity SHA-256 hash chain + `GET /v1/entities/:t/:id/verify` | `core/chain.ts` | Tested (detects edits/gaps; cannot detect a recomputed tail rewrite) |
+| Per-entity SHA-256 hash chain + `GET /v1/entities/:t/:id/verify` | `core/chain.ts` | Tested. Chain check: edits to the hashed envelope and `content_hash`, and gaps. **Deep check** (`?deep=true`, MCP `deep`, admin sweep): rebuilds and re-hashes every stored version, so payload-only edits are caught too (7 tests; 52K-entity sweep with no false positives). Neither catches a fully recomputed tail rewrite |
 | Optimistic concurrency + idempotency keys (replay detected against latest write only) | `store/write.ts` | Tested incl. 25 concurrent writers |
 | History, version/time reconstruction, changes-since, compare | `GET /v1/entities/:t/:id[/versions\|/changes\|/compare]` | Tested |
 | Search: events (`POST /v1/search`) and current state (`POST /v1/search/current`), filters incl. actor, action, tags, changed paths, time, `occurredFrom/occurredTo` | `store/read.ts` | Tested (occurred filters not index-assisted) |
@@ -22,7 +22,13 @@ One place that says what exists, where it lives, how it was verified, and what i
 | MCP safeguards: READ ONLY txn, statement timeout, output caps + resume token, untrusted-data instructions, `access_log` | `mcp/`, `store/access-log.ts` | Tested. No per-key rate limit; access_log not partitioned |
 | Dockerfile | `Dockerfile` | Built and run via docker-compose (Docker Desktop, Windows); not yet in a CI/registry pipeline |
 | GitHub Actions CI (build, typecheck, tests in both prepared-statement modes) | `.github/workflows/ci.yml` | Runs on PRs and `main`; green since PR #1 |
+| Admin flags: mark an event invalid / reinstate it with a required reason, without changing `audit_event`; invalid events still returned everywhere with an `invalidated` marker, `invalid=exclude\|only` filter for any reader (REST and MCP); admin views and decision log; flags in their own hash chain; `audit-admin` scope | `store/flags.ts`, `store/validity.ts`, `/v1/admin/*` | Tested (11 tests incl. MCP and an unchanged-rows check); dashboard admin panel and filters Run in a browser |
 | Signed hash-chain checkpoints, payload offload, per-tenant retention/legal hold | - | Not implemented |
+
+## A2. Portable demo (`packages/demo`)
+| Feature | Status |
+|---|---|
+| `pnpm demo`: PostgreSQL 16 from the `embedded-postgres` npm package (no Docker, no Postgres install), data in `.demo/`, then audit service + simulator; port checks, clean Ctrl+C shutdown, `SIM_RESEED=false` reuse, `pnpm demo:reset` | Run on Linux x64 (first run, restart with kept data, shutdown, reset) and Windows 11 x64 (first run with full reseed, restart with kept data, reset, simulator tests against its Postgres; Ctrl+C shutdown not tried on Windows). **macOS not yet run** (binaries for it are in the package) |
 
 ## B. Client library (`packages/audit-client`)
 | Feature | Status |

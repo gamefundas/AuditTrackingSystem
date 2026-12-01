@@ -39,7 +39,8 @@ beforeAll(async () => {
     sql: auditSql,
     cfg: loadConfig({ AUDIT_DATABASE_URL: admin(dbs.audit), AUDIT_LOG_LEVEL: "silent", AUDIT_API_KEYS: JSON.stringify([
       { name: "sim", key: "sim-writer-key-0123456789", tenants: ["compliance"], scopes: ["write", "read", "admin"] },
-      { name: "dash", key: "sim-reader-key-0123456789", tenants: ["compliance"], scopes: ["read"] }]) }),
+      { name: "dash", key: "sim-reader-key-0123456789", tenants: ["compliance"], scopes: ["read"] },
+      { name: "dash-admin", key: "sim-auditor-key-0123456789", tenants: ["compliance"], scopes: ["read", "audit-admin"] }]) }),
   });
   const url = await auditApp.listen({ port: 0, host: "127.0.0.1" });
   cfg = { ...loadSimConfig({}), scale: 0.01, speed: 1, simTime: "10:00", auditUrl: url, complianceUrl: admin(dbs.compliance), lmsUrl: admin(dbs.lms), lmsPort: 4300 + Math.floor(Math.random() * 600), auditConcurrency: 8 };

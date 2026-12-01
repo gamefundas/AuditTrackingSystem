@@ -178,6 +178,28 @@ the target Azure SKU, batch submit endpoint with batched relay delivery, then la
 concerns is in [`DESIGN.md`](DESIGN.md#scale-and-volume). Needs the expected peak events per second and number of
 client services.
 
+## D13. Admins can flag events invalid; events are never changed — Built (2026-11-18)
+
+**Need.** Events that reached the store but are corrupt or wrong must stop showing up in histories and searches,
+with a record of which admin decided and why. Editing or deleting the event would defeat the purpose of an audit
+store.
+
+**Decision.** An admin decision is a new append-only row in `event_flag` (INVALIDATE or REINSTATE, required reason,
+optional ticket, the authenticated principal, an optional "on behalf of" name, time, and a per-tenant hash chain).
+The latest decision for an event decides whether it is invalid. Invalid events are **still returned everywhere by
+default** (REST, MCP, dashboard), each marked with who flagged it and why; any consumer can pass `invalid: exclude`
+(or `only`) to filter. Flagging and the decision log need the new `audit-admin` scope. Entity state and version rebuilds still use every event, because later versions are
+deltas built on earlier ones; correcting bad current data is a new submission. Not built: two-person approval.
+Details: [`DESIGN.md`](DESIGN.md#invalidating-events-admin-flags).
+
+## D14. Deep verification of stored payloads — Built (2026-11-19)
+
+The chain check trusted the stored `content_hash`, so an edit to only a stored `snapshot` or `delta` went
+unreported. Deep verification rebuilds every version from the stored data, re-hashes it, checks keyframes against
+the version before plus its delta, and checks `entity_head`. Available per entity (REST `?deep=true`, MCP `deep`)
+and as an admin sweep with a cursor; the dashboard's history badge uses it. Not built: a scheduled in-pod sweep that
+records results, and signed checkpoints (which would also catch a fully recomputed rewrite).
+
 ## Not changed by this session
 
 The hard constraints in `CLAUDE.md` still hold: Postgres on Azure, Node on Kubernetes only, no Kafka, Debezium or

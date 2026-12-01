@@ -2,7 +2,8 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { AuditError } from "../errors.js";
 
-export type Scope = "write" | "read" | "admin";
+/** audit-admin: flag events invalid / reinstate them, and read invalidated events. */
+export type Scope = "write" | "read" | "admin" | "audit-admin";
 
 export interface Principal {
   name: string;
@@ -15,7 +16,7 @@ const keySchema = z.array(
     name: z.string().min(1),
     key: z.string().min(16, "API keys must be at least 16 characters"),
     tenants: z.array(z.string().min(1)).min(1),
-    scopes: z.array(z.enum(["write", "read", "admin"])).min(1),
+    scopes: z.array(z.enum(["write", "read", "admin", "audit-admin"])).min(1),
   }),
 );
 

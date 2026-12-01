@@ -1,4 +1,4 @@
-import Fastify from "fastify";
+import Fastify, { type FastifyReply } from "fastify";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -73,6 +73,33 @@ export async function startDashboard(sim: Simulation): Promise<{ close(): Promis
     } catch (e) {
       return reply.status((e as { status?: number }).status ?? 500).send({ error: (e as Error).message });
     }
+  });
+
+  // ---- audit admin: flag events invalid / reinstate them (REST, with the audit-admin key). ----
+  // The key stays on the server. NOTE: this dashboard has no login, so anyone who can open it can use these.
+  const adminKey = sim.cfg.auditAdminKey;
+  const audit = async (method: "GET" | "POST", path: string, body?: unknown) => {
+    const r = await fetch(new URL(path, sim.cfg.auditUrl), {
+      method, headers: { authorization: `Bearer ${adminKey}`, ...(body ? { "content-type": "application/json" } : {}) },
+      body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(10_000),
+    });
+    return { status: r.status, body: await r.json().catch(() => ({})) };
+  };
+  const relay = async (reply: FastifyReply, p: Promise<{ status: number; body: unknown }>) => {
+    if (!adminKey) return reply.status(404).send({ error: { message: "audit admin is not configured (SIM_AUDIT_ADMIN_KEY)" } });
+    try { const r = await p; return reply.status(r.status).send(r.body); }
+    catch (e) { return reply.status(502).send({ error: { message: (e as Error).message } }); }
+  };
+  app.get("/api/admin/status", async () => ({ enabled: !!adminKey }));
+  app.get("/api/admin/invalid", (_req, reply) => relay(reply, audit("GET", "/v1/admin/invalid-events?limit=50")));
+  app.get("/api/admin/flags", (_req, reply) => relay(reply, audit("GET", "/v1/admin/flags?limit=50")));
+  app.get("/api/admin/verify", (_req, reply) => relay(reply, audit("GET", "/v1/admin/flags/verify")));
+  app.post("/api/admin/flag", (req, reply) => {
+    const b = (req.body ?? {}) as { eventId?: string; action?: string; reason?: string; ticket?: string; onBehalfOf?: string };
+    if (!b.eventId || !/^[0-9a-f-]{36}$/i.test(b.eventId) || (b.action !== "invalidate" && b.action !== "reinstate")) {
+      return reply.status(400).send({ error: { message: "eventId and action (invalidate|reinstate) required" } });
+    }
+    return relay(reply, audit("POST", `/v1/admin/events/${b.eventId}/${b.action}`, { reason: b.reason ?? "", ticket: b.ticket || undefined, onBehalfOf: b.onBehalfOf || undefined }));
   });
 
   await app.listen({ port: sim.cfg.dashboardPort, host: "0.0.0.0" });

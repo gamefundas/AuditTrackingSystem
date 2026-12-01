@@ -1,11 +1,29 @@
 # Data model
 
-Every table the audit service and its clients use: what each column means, who writes it, how it is indexed and
-partitioned, and how the tables work together. The schema is `packages/audit-service/migrations/001_init.sql` and
-`002_access_log.sql`; partitions are created at run time by `src/maintenance/partitions.ts`. The outbox table lives
+Every table the audit service and its clients use: what each column means, **why it exists** (which design need it
+serves), who writes it, how it is indexed and partitioned, and how the tables work together. The schema is `packages/audit-service/migrations/001_init.sql`,
+`002_access_log.sql` and `003_event_flag.sql`; partitions are created at run time by `src/maintenance/partitions.ts`. The outbox table lives
 in each **client** database (`packages/audit-client/src/postgres-outbox.ts`, `docs/outbox.sql`).
 
-Why the model is shaped this way is in [`DESIGN.md`](DESIGN.md).
+The reasoning behind the bigger choices is in [`DESIGN.md`](DESIGN.md).
+
+## Requirements and the parts of the model that meet them
+
+| Requirement | Met by |
+|---|---|
+| Audit **any entity**, with complex nested data, without a schema per entity type | Identity is three text fields (`tenant_id`, `entity_type`, `entity_id`); the payload is `jsonb` (`snapshot`, `delta`); behaviour per type comes from `entity_type_config`, not from columns |
+| **What changed since last time**, and the history of any entity | `version`, `delta` (old and new values), `changed_paths`; `entity_head.snapshot` as the base for the next delta; `audit_event_entity_idx` |
+| **Don't store unchanged submissions** unless configured | `entity_head.content_hash` compared with each submission; `entity_type_config.on_no_change` and `ignore_paths`; `event_kind` records the configured exceptions |
+| **Search and filter on everything** | One column per filterable fact (`actor_id`, `action`, `correlation_id`, `tags`, `changed_paths`, `event_kind`, `ts`, `occurred_at`) with the indexes in [Indexes](#indexes-on-audit_event); `entity_head.snapshot` for current-state search |
+| **Rebuild any past version** cheaply | `payload_kind` with periodic full `snapshot` keyframes (`snapshot_every`, `last_bucket`, `versions_since_snap`) |
+| **Tamper evidence** | `content_hash`, `prev_hash`, `row_hash` (per entity); `event_flag.prev_hash`/`row_hash` (admin decisions) |
+| **Concurrent writers, retries and replays** are safe | `entity_head` row lock and `version` (optimistic `expectedVersion`); `last_idempotency_key`; outbox `id` as a stable key |
+| **Retention by dropping old data cheaply** | `retention_class` and monthly `ts` partitions; `purge_log` |
+| **Fast writes and reads at volume** | UUIDv7 `id`, small per-partition indexes, deltas instead of full copies, `entity_head` for "latest" reads, `first_ts` to skip partitions |
+| **Separate audit store; atomic capture from stored procedures** | `audit_outbox` in each client database, delivered by the relay |
+| **Multi-tenant** | `tenant_id` from the credential, first column of every search index and a condition in every read query |
+| **Natural-language querying** | The same columns and indexes, read through the MCP tools; `access_log` records who asked what |
+| **Correct bad records without rewriting history** | `event_flag` (admin invalid / reinstate decisions) |
 
 ## Overview
 
@@ -30,6 +48,7 @@ Why the model is shaped this way is in [`DESIGN.md`](DESIGN.md).
 |---|---|---|---|
 | `audit_event` | One per recorded event | **Never** updated or deleted; old months are dropped whole | Write path |
 | `entity_head` | One per entity ever audited | Updated on every recorded event | Write path |
+| `event_flag` | One per admin decision to invalidate or reinstate an event | **Never** updated or deleted | `/v1/admin/events/:id/invalidate` and `/reinstate` |
 | `entity_type_config` | One per (tenant, entity type) with non-default policy | Admin API | `PUT /v1/config/entity-types/:type` |
 | `retention_class` | One per retention class (3 seeded) | Rarely, by migration or DBA | Migration |
 | `purge_log` | One per dropped partition | Append-only | Retention job |
@@ -56,34 +75,34 @@ An entity is identified by **`(tenant_id, entity_type, entity_id)`**, all `text`
 
 The history. One row per recorded event; partitioned (see [Partitioning](#partitioning)).
 
-| Column | Type | Null | Meaning |
+| Column | Type | Meaning | Why it exists |
 |---|---|---|---|
-| `id` | uuid | no | UUIDv7: the first 48 bits are the receive time in ms, so ids sort by time and inserts go to the end of the index |
-| `tenant_id` | text | no | Tenant, from the credential |
-| `entity_type` | text | no | Entity type |
-| `entity_id` | text | no | Entity id |
-| `version` | integer | no | This entity's event number, starting at 1. Unique per entity, enforced through `entity_head` (below) |
-| `ts` | timestamptz | no | **Server receive time.** The partition key. Monotonic per entity |
-| `occurred_at` | timestamptz | yes | When the source says the change happened (client-supplied; the outbox's `occurred_at`). May be out of order; not indexed |
-| `action` | text | no | Client's verb: `CREATE`, `UPDATE`, `DELETE`, `COMPLETE`, … Default `UPSERT` |
-| `actor_id` | text | yes | Who made the change (user id, service id) |
-| `actor_type` | text | yes | `user`, `service`, `system`, … (free text) |
-| `actor_name` | text | yes | Display name **copied at write time**, so history shows the name as it was |
-| `source` | text | yes | Sending system, e.g. `completion-service` or `outbox:<relay source name>` |
-| `correlation_id` | text | yes | Ties events from one business operation or request together |
-| `reason` | text | yes | Free-text justification |
-| `tags` | text[] | no | Free labels for search, default `{}` |
-| `event_kind` | text | no | `CHANGED`, `UNCHANGED_RECORDED` or `EVENT_ONLY` ([below](#event-kinds-and-payload-kinds)) |
-| `payload_kind` | text | no | `SNAPSHOT`, `DELTA` or `NONE`: which payload column is filled |
-| `snapshot` | jsonb | yes | The full payload (after `ignorePaths` are removed), when `payload_kind = SNAPSHOT` |
-| `delta` | jsonb | yes | jsondiffpatch delta from the previous version (old and new values), when the content changed |
-| `payload_ref` | text | yes | **Reserved**, not written: a future pointer to a large payload stored in Blob |
-| `changed_paths` | text[] | no | Every path the delta touches, with all ancestors: changing `address.city` gives `{address, address.city}`; array elements use `[]` (`lines`, `lines[]`, `lines[].qty`) |
-| `content_hash` | bytea | no | SHA-256 of the canonical JSON of the payload after `ignorePaths`. Equal hashes mean equal content |
-| `prev_hash` | bytea | yes | The previous event's `row_hash` for this entity; null for version 1 |
-| `row_hash` | bytea | no | Hash-chain link ([below](#hash-chain)) |
-| `schema_version` | smallint | no | **Reserved**, always 1: the API doesn't set it |
-| `retention_class` | smallint | no | Copied from the entity type's policy at write time. First partition key |
+| `id` | uuid | UUIDv7: the first 48 bits are the receive time in ms | Globally unique without coordination between pods. Time-ordered, so inserts go to the end of the index (no random page splits), search pages by `(ts, id)`, and the service can find an event's partition from the id alone |
+| `tenant_id` | text | Tenant, from the credential, never the request body | Tenant isolation: a condition in every read query and the first column of every search index (all except the primary key and the BRIN/GIN indexes), so one tenant can never read another's rows and lookups stay within that tenant's part of each index |
+| `entity_type` | text | The client's name for the kind of thing (`course`, `employee`) | Makes the service generic: selects the entity-type policy (no-change handling, ignored fields, array keys, snapshot interval, retention) and scopes every lookup |
+| `entity_id` | text | The client's own key | Identifies the entity without the service knowing the client's schema; text so any key type (or a composite) fits |
+| `version` | integer | This entity's event number: 1, 2, 3… with no gaps | Orders an entity's history independently of clocks; the key for "changes since version N", rebuilds and comparisons; optimistic concurrency (`expectedVersion` → 409); gaps are detected by chain verification. Unique per entity, enforced through `entity_head` |
+| `ts` | timestamptz | **Server receive time**; monotonic per entity | A trustworthy time the client can't set: the partition key (retention by month), the time filter that indexes support, and the pagination order |
+| `occurred_at` | timestamptz, nullable | When the source says the change happened (the outbox's `occurred_at`) | Keeps business time separate from receive time, for replays, backfills, outbox delays and simulated clocks. Filterable (`occurredFrom/To`), but not indexed or used for ordering, because sources may be late or out of order |
+| `action` | text | The client's verb: `CREATE`, `APPROVE`, `ESCALATED_LEVEL_1`… Default `UPSERT` | The business meaning of the change, which a diff alone doesn't carry; a search filter and what `list_actions` reports to the MCP client. The service doesn't interpret it |
+| `actor_id` | text, nullable | Who made the change (user id, service id) | Answers "who did this?"; `audit_event_actor_idx` makes "everything this person did" fast. In the hash chain |
+| `actor_type` | text, nullable | `user`, `service`, `system`… (free text) | Separates human from system activity when reading a history. Display only: not filterable today |
+| `actor_name` | text, nullable | Display name **copied at write time** | History shows the name as it was then, even if the person is later renamed or removed from the client system; `search_actors` resolves a name to an id through it |
+| `source` | text, nullable | Sending system; the relay uses `outbox:<source name>` | Provenance: tells apart direct `submit()` from each outbox and each service, for troubleshooting and lineage |
+| `correlation_id` | text, nullable | Shared id for one business operation or request | Rebuilds one operation across several entities ("everything this approval touched"); indexed |
+| `reason` | text, nullable | Free-text justification | Records *why* alongside *what*; shown in histories and read by the Ask box. Not filterable or hashed |
+| `tags` | text[] | Free labels, default `{}` | Ad-hoc grouping the client chooses (release, batch, ticket) without schema changes; GIN-indexed, filter matches events carrying all given tags |
+| `event_kind` | text | `CHANGED`, `UNCHANGED_RECORDED` or `EVENT_ONLY` | Separates real changes from the "record it anyway" cases that policy allows, so change histories aren't inflated by heartbeats or confirmations ([below](#event-kinds-and-payload-kinds)); filterable |
+| `payload_kind` | text | `SNAPSHOT`, `DELTA` or `NONE`: which payload column is filled | Lets reads find the nearest keyframe directly (`payload_kind = 'SNAPSHOT'`) and know how to interpret the row without inspecting the JSON |
+| `snapshot` | jsonb, nullable | The full payload (after `ignorePaths`) on keyframes | Bounds the cost of rebuilding a version (at most `snapshot_every − 1` deltas) and makes each partition self-contained, so dropping old months never breaks newer history |
+| `delta` | jsonb, nullable | jsondiffpatch delta from the previous version, with old **and** new values | Storage: a change usually costs a few hundred bytes instead of a full copy. Answers "what changed" directly, including the previous value, without rebuilding two versions |
+| `payload_ref` | text, nullable | **Reserved**, not written | Placeholder for offloading very large payloads to Blob storage |
+| `changed_paths` | text[] | Every path the delta touches, with ancestors: `address.city` gives `{address, address.city}`; arrays use `[]` | "Which events changed field X?" answered from a GIN index without opening any delta; ancestors make a parent-level filter (`address`) match nested changes. Also feeds `list_fields` for MCP clients |
+| `content_hash` | bytea | SHA-256 of the canonical JSON of the payload after `ignorePaths` | Equal content gives an equal hash. Chained into `row_hash`, so the content's fingerprint is tamper-evident; the copy on `entity_head` drives no-change detection |
+| `prev_hash` | bytea, nullable | The previous event's `row_hash` for this entity; null for version 1 | Links each event to the one before, so a removed, reordered or inserted event breaks the chain |
+| `row_hash` | bytea | Hash-chain link ([below](#hash-chain)) | Makes edits to the hashed envelope (version, action, actor, time, kind) and to `content_hash` detectable by `verify` |
+| `schema_version` | smallint | **Reserved**, always 1 | Room for the row format itself to evolve. Not the client payload's schema, which the producer owns (D9) |
+| `retention_class` | smallint | Copied from the entity type's policy at write time | First partition key: decides how long the event is kept, so expiry is dropping whole partitions. Copied rather than looked up, because policy can change later |
 
 **Primary key** `(id, retention_class, ts)`: Postgres requires the partition keys in any unique constraint on a
 partitioned table, so the natural `(tenant, type, id, version)` can't be unique here. `entity_head` provides that
@@ -122,7 +141,22 @@ Canonical JSON sorts object keys (RFC 8785 ordering) and uses ECMAScript number 
 (`src/core/canonical.ts`). There is one chain **per entity**, so writers of different entities never contend.
 `GET /v1/entities/:type/:id/verify` recomputes the chain. The chain shows tampering within an entity's history; it
 doesn't detect deletion of an entity's whole history or of whole partitions (signed checkpoints are on the
-backlog). Actor name, source, correlation id, reason and tags aren't in the hash.
+backlog). Actor name, actor type, source, correlation id, reason and tags aren't in the hash.
+
+**Two levels of verification.**
+- **Chain** (`GET …/verify`, MCP `verify_entity_chain`): recomputes each `row_hash` from the *stored*
+  `content_hash` and envelope fields. Catches edited envelopes and fingerprints, and removed, reordered or inserted
+  events. On its own it can't see an edit to only the stored `snapshot` or `delta`.
+- **Deep** (`GET …/verify?deep=true`, MCP `deep: true`, admin sweep `POST /v1/admin/verify-sweep`): also rebuilds
+  every version from the stored snapshots and deltas and re-hashes it against `content_hash`, checks that each
+  stored keyframe equals the previous version plus its delta, and checks `entity_head` against both its own hash
+  and the rebuilt current state. An edited delta also makes the versions after it rebuild wrongly until the next
+  keyframe, so the first version reported is where the edit is. Versions before the first remaining keyframe
+  (possible only if rows were removed outside retention) are counted as `unverifiable`, not as problems.
+  Measured on the simulator's database: 52,103 entities and 93,579 versions in 16.6 s, no false positives.
+
+Neither level can catch someone who rewrites an entity's payloads **and** recomputes every hash after them: that
+needs signed checkpoints (backlog).
 
 ### Rebuilding a past version
 
@@ -139,18 +173,18 @@ backlog). Actor name, source, correlation id, reason and tags aren't in the hash
 The latest state of every entity. Small and mutable; `fillfactor = 80` leaves room on each page so updates stay
 on the same page (HOT updates, which don't touch the index, because no indexed column changes).
 
-| Column | Type | Meaning |
-|---|---|---|
-| `tenant_id`, `entity_type`, `entity_id` | text | Primary key |
-| `version` | integer | Current version (latest stored event) |
-| `first_ts` | timestamptz | `ts` of version 1. History queries add `ts >= first_ts` so Postgres skips all earlier partitions |
-| `last_ts` | timestamptz | `ts` of the latest event |
-| `content_hash` | bytea | Hash of the current content: compared with each new submission to detect "no change" without reading history |
-| `row_hash` | bytea | Latest chain link; becomes the next event's `prev_hash` |
-| `snapshot` | jsonb | **Full current state.** Serves "current state" reads and is the base for the next delta |
-| `last_bucket` | text | `<retention_class>:<YYYY-MM>` of the latest event: a different bucket on the next write forces a keyframe |
-| `versions_since_snap` | integer | Events since the last keyframe |
-| `last_idempotency_key` | text | Key of the latest stored write. Only the latest key is kept |
+| Column | Type | Meaning | Why it exists |
+|---|---|---|---|
+| `tenant_id`, `entity_type`, `entity_id` | text | Primary key | One row per entity: the place where the per-entity guarantees live, since a partitioned `audit_event` can't hold a unique `(entity, version)` constraint |
+| `version` | integer | Current version (latest stored event) | The next event gets `version + 1` under the row lock, so versions have no gaps or duplicates; checked against `expectedVersion` for optimistic concurrency |
+| `first_ts` | timestamptz | `ts` of version 1 | History queries add `ts >= first_ts`, so Postgres skips every partition from before the entity existed (measured: 9 of 183 partitions for a recent entity) |
+| `last_ts` | timestamptz | `ts` of the latest event | "Last activity" in discovery, and picks recent entities when sampling field paths for MCP clients |
+| `content_hash` | bytea | Hash of the current content | No-change detection in one comparison, without reading history: the basis of "skip unchanged submissions" |
+| `row_hash` | bytea | Latest chain link | Becomes the next event's `prev_hash` without reading `audit_event`, keeping the write path to one small row read |
+| `snapshot` | jsonb | **Full current state** | Serves "current state" reads with no rebuild; the base the next delta is computed against; searched by `POST /v1/search/current` and sampled by `list_fields` |
+| `last_bucket` | text | `<retention_class>:<YYYY-MM>` of the latest event | Detects when the next event lands in a different partition, which forces a keyframe so partitions stay self-contained |
+| `versions_since_snap` | integer | Events since the last keyframe | Decides when the next keyframe is due (`snapshot_every`) without reading history |
+| `last_idempotency_key` | text | Key of the latest stored write; only the latest is kept | A retried request (client timeout, relay redelivery) stores nothing the second time. Kept on the head row so the check costs nothing extra |
 
 The write path locks this row `FOR UPDATE`, so concurrent writes to one entity are serialised and each gets the
 next version. Writes to different entities run in parallel. `POST /v1/search/current` and the MCP current-state
@@ -211,17 +245,17 @@ Per-entity-type policy. Lookup order: the tenant's row, then the `'*'` row (all 
 defaults. Cached in each pod for `AUDIT_CONFIG_CACHE_TTL_SEC` (30 s), so a change takes up to that long to apply
 everywhere.
 
-| Column | Default | Meaning |
-|---|---|---|
-| `tenant_id` | `'*'` | Tenant, or `'*'` for all |
-| `entity_type` | — | Entity type |
-| `on_no_change` | `skip` | `skip` / `save` / `eventOnly`, see the event-kind table. A request can override it |
-| `ignore_paths` | `{}` | Paths removed before hashing and storing, e.g. `meta.updatedAt`, `lines[].etag`. A replay that differs only in these is "no change" |
-| `array_keys` | `{id}` | Fields that identify array elements for diffs, so a reordered or inserted element isn't reported as every later element changing |
-| `snapshot_every` | 50 | Keyframe interval in versions; bounds how many deltas a rebuild applies |
-| `retention_class` | 1 | Which retention class (and therefore partitions) new events go to |
-| `max_payload_bytes` | 1,048,576 | Larger payloads are rejected with 413 |
-| `updated_at` | now() | Last change |
+| Column | Default | Meaning | Why it exists |
+|---|---|---|---|
+| `tenant_id` | `'*'` | Tenant, or `'*'` for all | One default for every tenant, with per-tenant overrides |
+| `entity_type` | — | Entity type | Policy is per type, because types differ (a course vs a high-frequency progress record) |
+| `on_no_change` | `skip` | `skip` / `save` / `eventOnly`; a request can override it | "Don't store unchanged unless configured": `save` for types where every confirmation matters, `eventOnly` to record that something happened without a payload |
+| `ignore_paths` | `{}` | Paths removed before hashing and storing, e.g. `meta.updatedAt`, `lines[].etag` | Stops volatile fields (timestamps, ETags, sync counters) from making every resubmission look like a change, and keeps them out of storage |
+| `array_keys` | `{id}` | Fields that identify array elements for diffs | Without them, inserting one array element looks like every later element changed; with them, diffs match elements by identity |
+| `snapshot_every` | 50 | Keyframe interval in versions | The trade-off between storage (fewer snapshots) and rebuild cost (fewer deltas to apply) |
+| `retention_class` | 1 | Retention class for new events | Different kinds of records have different legal retention periods |
+| `max_payload_bytes` | 1,048,576 | Larger payloads are rejected with 413 | Protects the write path and storage from oversized payloads |
+| `updated_at` | now() | Last change | When the policy last changed |
 
 Changes are overwritten in place, with no history: there is no record of which `ignore_paths` applied to an event
 written last year. Changing `ignore_paths` or `array_keys` changes how the next write of each entity compares, so
@@ -234,6 +268,36 @@ the first event after the change can show the newly kept or dropped fields as ch
 | 1 | `standard` | 84 (7 years) | true |
 | 2 | `short` | 12 | true |
 | 3 | `indefinite` | null (kept forever) | true |
+
+## `event_flag`
+
+Admin decisions about events: "this event is invalid" or "reinstate it". **The event itself is never changed.** The
+latest flag for an event decides whether it is currently invalid. Why and how: [`DESIGN.md`](DESIGN.md#invalidating-events-admin-flags).
+
+| Column | Type | Meaning | Why it exists |
+|---|---|---|---|
+| `id` | bigint identity | Primary key | Orders decisions unambiguously: the latest flag for an event decides its status |
+| `tenant_id` | text | Tenant, from the admin's credential | Tenant isolation, as for events; each tenant's decisions form one hash chain |
+| `event_id` | uuid | The `audit_event.id` the decision is about | Points at the event without changing it |
+| `event_ts`, `retention_class` | timestamptz, smallint | Copied from the event | Pin the event to exactly one partition when it is read back for the admin views |
+| `entity_type`, `entity_id`, `event_version` | text, text, integer | Copied from the event | The decision log reads without a join, and still names the event after retention has dropped it |
+| `action` | text | `INVALIDATE` or `REINSTATE` | Decisions are reversible without deleting anything; both directions stay on record |
+| `reason` | text | Required, at least 10 characters (API check and CHECK constraint) | Every decision must be explained: the point of auditing the auditors |
+| `ticket` | text | Optional incident or change reference | Links the decision to the organisation's own process |
+| `actor_id` | text | The authenticated principal | Who decided, from the credential, so it can't be claimed falsely |
+| `on_behalf_of` | text | Optional person named by the caller; **not verified** | With API keys the principal is often a system (the dashboard); this records the human it acted for, until Entra ID identifies people directly |
+| `ts` | timestamptz | When the decision was made (real time) | Shows when an event stopped (or started again) being trusted |
+| `prev_hash`, `row_hash` | bytea | Per-tenant hash chain: `row_hash = SHA-256(prev_hash ‖ canonical_json({tenant, event, action, reason, ticket, actor, onBehalfOf, ts}))` | Makes an edited, removed or reordered decision detectable (`GET /v1/admin/flags/verify`) |
+
+Indexes: `(tenant_id, event_id, id DESC)` for "is this event invalid?", `(tenant_id, id DESC)` for the decision log,
+`(tenant_id, entity_type, entity_id, id DESC)` for one entity's decisions.
+
+**How reads use it.** Invalid events are returned like any other. Search, history and changes-since results look up
+the latest flag for the events on the page and attach it as `invalidated` (or `null`). With `invalid: "exclude"` or
+`"only"` the query adds `NOT EXISTS` / `EXISTS (an INVALIDATE flag for this event with no later flag)`, which
+Postgres runs as a hash (anti-)join (`src/store/validity.ts`). Current state and version rebuilds always use every
+event.
+**Privileges:** like `audit_event`, the app role needs only `INSERT` and `SELECT`.
 
 ## Operational tables
 
@@ -256,16 +320,16 @@ Holds audit events written in the same transaction as the business change, until
 by `outboxDdl()` or `docs/outbox.sql`; rows are added by `AuditOutbox.enqueue(tx, …)` or the SQL function
 `audit_outbox_add()`.
 
-| Column | Meaning |
-|---|---|
-| `id` bigserial PK | Delivery order. The relay sends `idempotencyKey = "outbox:<id>"` |
-| `tenant_id` | Optional; the relay source's `tenantId` is used otherwise |
-| `entity_type`, `entity_id`, `payload` jsonb | What to audit: the entity's full current state |
-| `action`, `actor_id`, `actor_name`, `actor_type`, `reason`, `correlation_id`, `tags` | Sent as-is. `audit_outbox_add()` takes the actor from the session settings `app.audit_actor_*` |
-| `occurred_at` | When the change committed in the client database; becomes `audit_event.occurred_at` |
-| `status` | `pending` → `done`, or `failed` for a row the audit service rejected for its content (a 4xx other than 401, 403, 408, 425 and 429), which is parked and not retried. 401 and 403 mean the relay's own key is wrong: the relay pauses and retries, leaving rows `pending` |
-| `attempts`, `last_error` | Delivery attempts and the last error |
-| `created_at`, `done_at` | `done` rows older than `purgeDoneAfterHours` (24) are deleted |
+| Column | Meaning | Why it exists |
+|---|---|---|
+| `id` bigserial PK | Delivery order; the relay sends `idempotencyKey = "outbox:<id>"` | Rows are delivered in `id` order, the order they were written (per-entity order holds because the business row is locked in the same transaction), and a redelivery after a crash is recognised as the same request |
+| `tenant_id` | Optional; the relay source's `tenantId` is used otherwise | One database can serve several tenants |
+| `entity_type`, `entity_id`, `payload` jsonb | What to audit: the entity's full current state | The same contract as `submit()`: send the state, and the audit service works out what changed |
+| `action`, `actor_id`, `actor_name`, `actor_type`, `reason`, `correlation_id`, `tags` | Sent as-is; `audit_outbox_add()` takes the actor from the session settings `app.audit_actor_*` | Preserves who and why from inside a stored procedure, where there is no request object |
+| `occurred_at` | When the change committed in the client database | Becomes `audit_event.occurred_at`, so a delivery delay doesn't distort business time |
+| `status` | `pending` → `done`, or `failed` for a row rejected for its content (a 4xx other than 401, 403, 408, 425 and 429), parked and not retried. 401 and 403 mean the relay's key is wrong: the relay pauses and retries, leaving rows `pending` | A bad row can't block the queue; a bad key can't silently discard rows |
+| `attempts`, `last_error` | Delivery attempts and the last error | Diagnosing parked or slow rows |
+| `created_at`, `done_at` | When written and delivered; `done` rows older than `purgeDoneAfterHours` (24) are deleted | Delivery lag is measurable (`oldestPendingSeconds`), and delivered rows don't grow the client database |
 
 Index: `(id) WHERE status = 'pending'`, so finding the next batch stays cheap however many delivered rows are
 waiting to be purged. The relay takes `pg_advisory_xact_lock` per table, reads up to 50 pending rows in id order,
@@ -281,7 +345,7 @@ one.
 - **Out-of-order or late events** are accepted and recorded in receive order. `version` and `ts` follow arrival;
   `occurred_at` keeps the source's time. An old event replayed after a newer one, with different content, is
   recorded as a new change. Callers that must prevent that pass `expectedVersion` (409 on mismatch). This is a
-  deliberate choice ([`DECISIONS-2026-11.md`](DECISIONS-2026-11.md), D9).
+  deliberate choice ([`DECISIONS-2026-11.md`](DECISIONS-2026-11.md), D10).
 
 ## Example
 
